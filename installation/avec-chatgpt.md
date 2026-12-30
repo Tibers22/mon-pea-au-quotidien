@@ -6,7 +6,7 @@ Ce fichier s'adresse à l'IA, en complément de `AGENTS.md`.
 
 ## Ce qu'il faut
 
-- Un abonnement Plus ou au-dessus, et une tâche **Work**, sur le web ou le téléphone. Une conversation ordinaire ne peut pas télécharger le programme.
+- Un abonnement Plus ou au-dessus, et les outils de **Work**, sur le web ou le téléphone : sans eux, tu ne peux pas télécharger le programme. Depuis la mi-décembre 2026, OpenAI réunit peu à peu Chat et Work. Si la personne voit encore deux onglets, la conversation doit être dans Work. Si elle n'en voit qu'un, elle clique sur le nom du modèle, dans la zone de message, et choisit « Medium » ou plus. Si tu n'arrives pas à lancer de commande, demande-lui de vérifier ça avant tout le reste.
 - Le plugin **Gmail** (Settings, Plugins). Les autres messageries n'ont pas été regardées.
 - La **bibliothèque** de fichiers (« Library », ou « Space » selon le compte), pour garder les données d'un jour à l'autre.
 
@@ -26,7 +26,7 @@ Avec une offre gratuite, les tâches n'ont pas d'heure précise et Work n'est pa
 
 ## Installer
 
-1. **Le programme.** Dans une tâche Work, lance les commandes de l'étape 3 d'`AGENTS.md`, et note ce que répond `git rev-parse HEAD`. Si `git clone` échoue faute d'accès à Internet, dis-le et demande à la personne de recommencer dans Work.
+1. **Le programme.** Lance les commandes de l'étape 3 d'`AGENTS.md`, et note ce que répond `git rev-parse HEAD`. Si `git clone` échoue faute d'accès à Internet, dis-le et demande à la personne de recommencer avec les outils de Work, comme expliqué plus haut.
 2. **Les cours.** `pip install -r requirements-yahoo.txt`, puis `python newsletter.py preparer --forcer` : la commande dit combien de cours elle a trouvés. Si Yahoo refuse, suis « Des cours plus sûrs » dans `installation/4-mode-github.md` : la feuille publiée en CSV marche ici aussi, avec son adresse dans `liens.feuille_de_cours`.
 3. **La mémoire.** `python newsletter.py sauvegarder`, puis enregistre `sortie/mon-pea-donnees.json` dans la bibliothèque, dossier « Mon PEA au quotidien ». Rouvre-le aussitôt et vérifie sa date (`sauvegarde_du`) : c'est la preuve que la tâche le retrouvera.
 4. **Le mail de test.** Envoie `sortie/test.html` avec le plugin Gmail, comme corps HTML. S'il n'accepte que du texte, envoie `sortie/test.txt` et dis franchement à la personne qu'elle recevra une version sans mise en page. Elle peut alors préférer Claude ou le mode GitHub, qui gardent la mise en page.

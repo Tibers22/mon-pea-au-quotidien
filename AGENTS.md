@@ -18,7 +18,7 @@ Quelqu'un t'a donné le lien de ce dépôt et t'a demandé de lui installer sa n
 | Tu es | Suis aussi | Il te faut |
 |---|---|---|
 | Claude | `installation/avec-claude.md` | Un abonnement payant, et les connecteurs Gmail, Google Drive et Google Sheets |
-| ChatGPT | `installation/avec-chatgpt.md` | Plus ou au-dessus, une tâche « Work », le plugin Gmail |
+| ChatGPT | `installation/avec-chatgpt.md` | Plus ou au-dessus, les outils de « Work », le plugin Gmail |
 | Une autre IA | Le plus proche des deux | Des tâches programmées, la recherche web, l'envoi de mail et un endroit où garder un fichier |
 | N'importe laquelle, sans tout ça | `installation/4-mode-github.md` | Un compte GitHub gratuit. Le programme tourne alors sans IA : des chiffres et des titres de presse, sans explication |
 

@@ -16,6 +16,8 @@ Tu donnes le lien de ce projet à ton IA. Elle te pose quelques questions, insta
 
    > Installe ce projet pour moi : https://github.com/Tibers22/mon-pea-au-quotidien. Suis le fichier AGENTS.md du dépôt.
 
+   Avec ChatGPT, prends l'onglet Work si tu en vois un. Sinon, clique sur le nom du modèle et choisis « Medium » ou plus : il lui faut ça pour installer un programme.
+
 2. **Réponds** à une dizaine de questions : ton adresse, le style, le temps de lecture, ton PEA si tu en as un.
 3. **Regarde le mail de test.** S'il te convient, ton IA programme la suite.
 
@@ -25,7 +27,7 @@ Tu préfères choisir d'abord ? Règle tout sur la [page d'essai](https://tibers
 
 | | Claude | ChatGPT | Sans IA, avec GitHub |
 |---|---|---|---|
-| Il te faut | Un abonnement payant et une adresse Gmail | Un abonnement Plus ou au-dessus, dans une tâche « Work », et une adresse Gmail | Un compte GitHub gratuit |
+| Il te faut | Un abonnement payant et une adresse Gmail | Un abonnement Plus ou au-dessus et une adresse Gmail | Un compte GitHub gratuit |
 | Ce que tu reçois | Des actualités choisies et expliquées | Pareil | Des chiffres, des titres de presse avec leur lien et une mini-leçon toute prête ([exemple](docs/images/sans-ia.png)) |
 | Installer | Tu réponds à ses questions | Pareil | Quatre étapes guidées sur la [page d'essai](https://tibers22.github.io/mon-pea-au-quotidien/#installer), dix minutes |
 | Changer quelque chose | Sur ta page, ou en le demandant | En le demandant | Sur la page d'essai, puis tu recopies |
