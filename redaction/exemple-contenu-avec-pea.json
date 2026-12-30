@@ -1,0 +1,101 @@
+{
+  "exemple": "Entreprises, chiffres et liens inventés. Ce fichier montre le format attendu.",
+  "date": "2026-12-23",
+  "resume_objet": "la banque centrale ne bouge pas, Valmont Énergie surprend",
+  "introduction": "Séance calme hier, mais deux de tes lignes ont fait parler d'elles.",
+  "essentiel": [
+    "La banque centrale garde son taux directeur : le marché s'y attendait et n'a presque pas réagi.",
+    "Valmont Énergie, ta deuxième ligne, prend 3,1 % après avoir relevé sa prévision de bénéfice.",
+    "Orphée Luxe recule encore : les ventes en Asie baissent pour le deuxième trimestre de suite."
+  ],
+  "actualites": [
+    {
+      "rubrique": "Économie",
+      "titre": "La banque centrale garde ses taux et prend son temps",
+      "fait": "Le taux directeur reste à 2 %. La présidente veut voir les prochains chiffres d'inflation avant de décider d'une nouvelle baisse.",
+      "lecture": "Les crédits ne baisseront pas tout de suite. Pour les actions, l'effet est faible, car la décision était déjà dans les cours.",
+      "pour_ton_pea": "Banque Lémane, ta troisième ligne, gagne plutôt à des taux stables : sa marge sur les prêts ne se réduit pas.",
+      "valeurs": [
+        "EPA:LEMAN"
+      ],
+      "source_nom": "Le Journal des Taux",
+      "source_url": "https://example.com/banque-centrale-taux",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Énergie",
+      "titre": "Valmont Énergie relève sa prévision de bénéfice",
+      "fait": "Le groupe attend un bénéfice net de 1,4 milliard d'euros cette année, contre 1,25 milliard annoncé auparavant. Il cite une saison venteuse et des contrats mieux négociés.",
+      "lecture": "Une partie de cette hausse vient de la météo et ne se répétera pas forcément. Les nouveaux contrats, eux, courent sur dix ans.",
+      "pour_ton_pea": "La ligne pèse 24 % de ton PEA. Sans elle, ta journée aurait été à peu près stable.",
+      "valeurs": [
+        "EPA:VALMT"
+      ],
+      "source_nom": "Communiqué de Valmont Énergie",
+      "source_url": "https://example.com/valmont-energie-prevision",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Luxe",
+      "titre": "Orphée Luxe vend moins en Asie, pour la deuxième fois",
+      "fait": "Les ventes reculent de 6 % en Asie sur le trimestre, après une baisse de 4 % sur le précédent. L'Europe progresse de 2 %.",
+      "lecture": "Le ralentissement s'installe. La direction n'a pas changé ses objectifs annuels : ce sera le point à regarder aux prochains résultats.",
+      "source_nom": "La Gazette du Luxe",
+      "source_url": "https://example.com/orphee-luxe-asie",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "International",
+      "titre": "Wall Street finit en hausse, dans un marché peu actif",
+      "fait": "Les trois grands indices américains gagnent entre 0,4 % et 0,9 %, dans des volumes très faibles.",
+      "lecture": "Quand peu de titres s'échangent, un mouvement compte moins. Il faudra quelques séances pour voir s'il tient.",
+      "pour_ton_pea": "Ton ETF Monde contient environ deux tiers d'actions américaines : il suit ce mouvement.",
+      "source_nom": "L'Écho des Marchés",
+      "source_url": "https://example.com/wall-street-hausse",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Épargne",
+      "titre": "Les frais de l'ETF Monde baissent le mois prochain",
+      "fait": "Le gestionnaire ramène les frais annuels de 0,25 % à 0,20 %. Rien à faire de ton côté : la baisse s'applique toute seule.",
+      "lecture": "Sur 10 000 €, l'écart est de 5 € par an. C'est peu, mais il joue chaque année.",
+      "source_nom": "Fonds et Épargne",
+      "source_url": "https://example.com/etf-monde-frais",
+      "date": "2026-12-21",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Industrie",
+      "titre": "Groupe Arçon discuterait du rachat d'un concurrent italien",
+      "fait": "Deux personnes proches du dossier évoquent des discussions. Le groupe n'a pas commenté.",
+      "lecture": "Si l'opération se fait, elle serait payée en partie en actions nouvelles, ce qui réduirait la part de chaque actionnaire.",
+      "source_nom": "L'Usine du Soir",
+      "source_url": "https://example.com/arcon-rachat",
+      "date": "2026-12-22",
+      "certitude": "incertain"
+    }
+  ],
+  "a_surveiller": [
+    "Orphée Luxe publie ses résultats complets la semaine prochaine."
+  ],
+  "agenda": [
+    {
+      "quand": "11 h 00",
+      "quoi": "Moral des consommateurs en zone euro, première estimation du mois.",
+      "source_url": "https://example.com/agenda-moral"
+    },
+    {
+      "quand": "14 h 30",
+      "quoi": "Commandes de biens durables aux États-Unis.",
+      "source_url": "https://example.com/agenda-commandes"
+    }
+  ],
+  "mini_lecon": {
+    "titre": "« Déjà dans les cours », qu'est-ce que ça veut dire ?",
+    "texte": "Les investisseurs achètent et vendent d'après ce qu'ils attendent. Quand la nouvelle arrive et qu'elle ressemble à leurs attentes, le prix ne bouge presque plus. C'est l'écart avec les attentes qui fait bouger une action, bien plus que la nouvelle elle-même."
+  }
+}

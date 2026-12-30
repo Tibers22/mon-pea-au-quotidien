@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon PEA au quotidien</title>
+<meta name="claude:search" content="Tableau de bord d'une newsletter de Bourse personnelle. On y choisit le style, la couleur, la durée de lecture, les horaires, les rubriques et les alertes, on y donne son portefeuille PEA (captures d'écran, Excel, CSV, texte libre ou saisie à la main), et un aperçu du mail change en direct. Page de réglages en français, avec une frise de la journée de Bourse en tête.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Spectral:wght@600;700&display=swap">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+
+<header id="entete">
+  <div class="tete">
+    <h1 id="nom">Le Quotidien PEA</h1>
+    <p id="prochain">Règle ta newsletter, l'aperçu change en direct.</p>
+  </div>
+  <div id="frise">
+    <div class="axe"></div>
+    <div class="phase" id="pre"></div>
+    <div class="phase" id="seance"></div>
+    <div id="reperes"></div>
+    <input type="range" id="curseur-heure" min="300" max="1320" step="5" value="435" aria-label="Heure d'envoi de la newsletter">
+    <div id="marqueur" aria-hidden="true">
+      <span class="pastille"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M3 6h18v12H3zM3 7l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><b id="heure-marqueur">7 h 15</b></span>
+    </div>
+  </div>
+  <p id="legende-frise">La Bourse de Paris ouvre à 9 h et ferme à 17 h 30.</p>
+</header>
+
+<nav id="barre">
+  <div id="onglets" role="tablist" aria-label="Parties du tableau de bord">
+    <button role="tab" id="onglet-reglages" aria-controls="reglages" aria-selected="true">Réglages</button>
+    <button role="tab" id="onglet-portefeuille" aria-controls="portefeuille" aria-selected="false" data-pea>Portefeuille</button>
+    <button role="tab" id="onglet-alertes" aria-controls="alertes" aria-selected="false" data-pea>Alertes</button>
+    <button role="tab" id="onglet-historique" aria-controls="historique" aria-selected="false">Historique</button>
+  </div>
+  <div id="etat"><span id="texte-etat" role="status">Chargement…</span><button id="annuler" class="lien" hidden>Annuler</button></div>
+</nav>
+
+<div id="avis" role="status" hidden></div>
+<section id="nouvelle-version" aria-label="Nouvelle version" hidden></section>
+
+<main>
+  <section id="reglages" class="vue" role="tabpanel" aria-labelledby="onglet-reglages">
+    <form id="formulaire" onsubmit="return false"><nav id="sommaire" aria-label="Aller à une partie"></nav></form>
+    <aside id="apercu" aria-label="Aperçu du mail">
+      <div class="haut-apercu">
+        <p>Aperçu, données inventées</p>
+        <div id="editions" class="bascule-apercu" role="radiogroup" aria-label="Édition montrée" hidden>
+          <label><input type="radio" name="edition" value="quotidienne"><span>Chaque jour</span></label>
+          <label><input type="radio" name="edition" value="bilan"><span>Bilan</span></label>
+        </div>
+        <div id="jours-montres" class="bascule-apercu" role="radiogroup" aria-label="Jour montré" data-pea>
+          <label><input type="radio" name="jour-montre" value="ordinaire" checked><span>Jour ordinaire</span></label>
+          <label><input type="radio" name="jour-montre" value="charge"><span>Jour chargé</span></label>
+        </div>
+        <div id="ecrans" class="bascule-apercu" role="radiogroup" aria-label="Taille de l'aperçu">
+          <label><input type="radio" name="ecran" value="telephone"><span>Téléphone</span></label>
+          <label><input type="radio" name="ecran" value="ordinateur"><span>Ordinateur</span></label>
+        </div>
+      </div>
+      <div id="feuille"><div id="papier"></div></div>
+    </aside>
+  </section>
+
+  <section id="portefeuille" class="vue" role="tabpanel" aria-labelledby="onglet-portefeuille" hidden>
+    <div class="deux">
+      <div>
+        <h2>Ton portefeuille</h2>
+        <p id="fraicheur" class="chapo"></p>
+        <div id="etat-du-suivi" hidden></div>
+
+        <div id="gestes" hidden>
+          <p class="question" id="titre-gestes">Depuis la dernière fois ?</p>
+          <div class="boutons" role="group" aria-labelledby="titre-gestes">
+            <button type="button" class="secondaire" data-geste="achat">J'ai acheté</button>
+            <button type="button" class="secondaire" data-geste="vente">J'ai vendu</button>
+            <button type="button" class="secondaire" data-geste="versement">J'ai versé de l'argent</button>
+            <button type="button" class="secondaire" data-geste="dividende">Autre chose</button>
+            <button type="button" id="rien-change" class="secondaire" hidden>Rien n'a changé</button>
+          </div>
+        </div>
+        <div id="operation" hidden></div>
+
+        <h3 id="titre-facons"></h3>
+        <div class="segments" role="radiogroup" aria-label="Façon de donner ton portefeuille" id="facons">
+          <label><input type="radio" name="facon" value="captures"><span>Captures d'écran</span></label>
+          <label><input type="radio" name="facon" value="fichier" checked><span>Un fichier</span></label>
+          <label><input type="radio" name="facon" value="coller"><span>Du texte</span></label>
+          <label><input type="radio" name="facon" value="main"><span>Ligne par ligne</span></label>
+        </div>
+
+        <div id="facon-captures" class="facon" hidden>
+          <div id="captures-possibles">
+            <label id="zone-captures" class="zone" for="captures">
+              <b>Dépose ici tes captures d'écran</b>
+              <span>ou touche pour les choisir, jusqu'à dix d'un coup. Une photo d'un relevé marche aussi.</span>
+              <input type="file" id="captures" accept="image/*" multiple>
+            </label>
+            <p class="aide">Prends toute la liste de tes lignes, et le total s'il est affiché : c'est lui qui montre qu'il ne manque rien. Claude lit les images avec ton abonnement. Cette page n'en garde aucune, seulement les lignes reconnues.</p>
+          </div>
+          <div id="captures-impossibles" class="mode-emploi">
+            <h3>Donne tes captures à ton IA</h3>
+            <p>Cette page ne peut pas lire d'image ici. Envoie tes captures dans la conversation avec ton IA, avec cette phrase : « Voici mon PEA, mets ma newsletter à jour ». Elle les lit, te pose ses questions et range le résultat.</p>
+          </div>
+        </div>
+        <div id="facon-fichier" class="facon">
+          <label id="zone" class="zone" for="fichier">
+            <b>Dépose ici l'export de ton courtier</b>
+            <span>ou touche pour le choisir. Excel (.xlsx, .xls), CSV ou texte.</span>
+            <input type="file" id="fichier" accept=".xlsx,.xls,.csv,.tsv,.txt">
+          </label>
+          <p class="aide">Le fichier est lu dans ton navigateur. Il n'est envoyé nulle part, seules les lignes reconnues sont enregistrées.</p>
+        </div>
+        <div id="facon-coller" class="facon" hidden>
+          <label for="collage">Écris ce que tu as, ou ce qui a changé. Un tableau copié dans Excel marche aussi.</label>
+          <textarea id="collage" rows="6" spellcheck="false" placeholder="J'ai acheté 5 Air Liquide à 172 € et vendu toutes mes Stellantis.&#10;&#10;ou&#10;&#10;TotalEnergies ; 20 ; 55,30"></textarea>
+          <button id="lire-collage" class="principal">Lire ce texte</button>
+        </div>
+        <div id="facon-main" class="facon" hidden>
+          <details>
+            <summary>Où trouver ces chiffres ?</summary>
+            <ol>
+              <li>Ouvre l'application ou le site de ton courtier, puis ton PEA.</li>
+              <li>Cherche la page « Mes positions » ou « Portefeuille ».</li>
+              <li>Pour chaque ligne, note le nom, la quantité (« Qté ») et le prix de revient unitaire (« PRU »).</li>
+              <li>Tape-les ci-dessous. Le code se remplit tout seul pour les valeurs connues.</li>
+            </ol>
+            <p>Le prix d'achat est facultatif : sans lui, la newsletter n'affiche pas ta plus-value.</p>
+          </details>
+          <div class="saisie">
+            <label class="grand">Nom ou code ISIN<input type="text" id="saisie-nom" list="liste-valeurs" autocomplete="off"></label>
+            <label>Quantité<input type="text" id="saisie-quantite" inputmode="decimal" autocomplete="off"></label>
+            <label>Prix d'achat (€)<input type="text" id="saisie-prix" inputmode="decimal" autocomplete="off"></label>
+            <button id="ajouter-ligne" class="principal">Ajouter</button>
+          </div>
+          <p id="erreur-saisie" class="erreur" role="alert"></p>
+        </div>
+        <datalist id="liste-valeurs"></datalist>
+
+        <div id="relecture" hidden></div>
+        <div id="lignes"></div>
+        <details id="operations" hidden>
+          <summary>Tes dernières opérations</summary>
+          <ul id="liste-operations" class="lues"></ul>
+        </details>
+        <details id="versions" hidden>
+          <summary>Revenir à une version précédente</summary>
+          <p class="aide">Chaque enregistrement garde la version d'avant, six au plus.</p>
+          <ul id="liste-versions" class="lues"></ul>
+        </details>
+        <div id="calendrier" hidden></div>
+      </div>
+      <div class="cote">
+        <div id="poids"></div>
+        <form id="questions-pea" onsubmit="return false"></form>
+      </div>
+    </div>
+  </section>
+
+  <section id="alertes" class="vue" role="tabpanel" aria-labelledby="onglet-alertes" hidden>
+    <div class="deux">
+      <div>
+        <h2>Les alertes en cours de journée</h2>
+        <div id="surveillance" hidden></div>
+        <form id="questions-alertes" onsubmit="return false"></form>
+      </div>
+      <div class="cote">
+        <div id="suivi">
+          <h3>À surveiller en priorité</h3>
+          <p class="aide">Ajoute aussi des valeurs que tu n'as pas encore. Touche un nom pour noter un prix : tu seras prévenu quand il est atteint.</p>
+          <ul id="liste-suivies" class="puces"></ul>
+          <div id="repere-suivie"></div>
+          <div class="saisie courte">
+            <label class="grand">Ajouter une valeur<input type="text" id="saisie-suivie" list="liste-valeurs" autocomplete="off"></label>
+            <button id="ajouter-suivie" class="secondaire">Ajouter</button>
+          </div>
+          <p id="erreur-suivie" class="erreur" role="alert"></p>
+        </div>
+        <div id="mode-emploi-alertes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="historique" class="vue" role="tabpanel" aria-labelledby="onglet-historique" hidden>
+    <div class="deux">
+      <div>
+        <h2>Ce que tu as reçu</h2>
+        <div id="lecteur-voix" hidden></div>
+        <div id="envois"></div>
+      </div>
+      <div class="cote">
+        <h3>Tes données</h3>
+        <p id="ou-sont-mes-donnees"></p>
+        <p class="boutons">
+          <button id="copier-reglages" class="secondaire">Copier mes réglages</button>
+          <button id="copier-portefeuille" class="secondaire" data-pea>Copier mon portefeuille</button>
+          <button id="tout-effacer" class="danger">Tout effacer</button>
+        </p>
+        <p id="retour-donnees" class="aide" role="status"></p>
+        <details>
+          <summary>Reprendre des réglages copiés</summary>
+          <label for="reglages-colles" class="aide">Colle ici ce qu'un des deux boutons « Copier » t'a donné, ou la sauvegarde faite par ton IA.</label>
+          <textarea id="reglages-colles" rows="4" spellcheck="false"></textarea>
+          <button id="reprendre-reglages" class="secondaire">Reprendre</button>
+          <p id="retour-reprise" class="aide" role="status"></p>
+        </details>
+        <div id="pour-github" class="mode-emploi" hidden>
+          <h3>Si tu passes par GitHub</h3>
+          <ol>
+            <li>Colle tes réglages dans <code>mes-donnees/reglages.json</code>.</li>
+            <li data-pea>Colle ton portefeuille dans <code>mes-donnees/portefeuille.json</code>, ou dépose le fichier de ton courtier dans <code>mes-donnees</code>. Un seul des deux.</li>
+            <li>Pour changer l'heure d'envoi, mets cette ligne dans <code>.github/workflows/newsletter.yml</code> :<br><code id="ligne-horaire"></code></li>
+            <li data-pea>Copie les lignes ci-dessous et colle-les dans ta feuille de cours, à partir de la case A10 de l'onglet «&nbsp;Cours&nbsp;».</li>
+          </ol>
+          <p data-pea><button id="copier-lignes-cours" class="secondaire">Copier mes lignes de cours</button></p>
+          <p class="aide">L'aperçu montre la version écrite par une IA. Sans elle, les actualités sont remplacées par des titres de presse avec leur lien.</p>
+        </div>
+        <p id="a-propos" class="aide"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button id="voir-apercu" class="principal">Voir l'aperçu</button>
+<dialog id="plein-ecran" aria-label="Aperçu du mail"><button id="fermer-apercu" class="secondaire">Fermer</button></dialog>
+
+<script type="application/json" id="donnees">/*DONNEES*/</script>
+<script>
+{
+/*PORTEFEUILLE*/
+/*CONTROLE*/
+/*OPERATIONS*/
+/*CALENDRIER*/
+/*APPARENCE*/
+/*LECTURE*/
+/*GESTES*/
+/*VOIX*/
+/*BRANCHEMENTS*/
+/*PAGE*/
+}
+</script>
+</body>
+</html>

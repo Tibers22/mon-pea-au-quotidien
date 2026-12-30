@@ -1,0 +1,10 @@
+name: Une idée
+description: Quelque chose qui manque, ou qui pourrait être plus simple
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ton idée
+      description: Dis surtout dans quelle situation elle te servirait.
+    validations:
+      required: true

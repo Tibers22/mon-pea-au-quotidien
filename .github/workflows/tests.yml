@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    if: ${{ !github.event.repository.private }} # inutile dans les copies privées
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: "requirements*.txt"
+
+      - run: pip install --quiet -r requirements.txt -r requirements-tests.txt
+
+      - run: python -m playwright install --with-deps chromium
+
+      - name: Récupérer le lecteur Excel du tableau de bord
+        run: |
+          mkdir -p "$RUNNER_TEMP/excel"
+          cd "$RUNNER_TEMP/excel"
+          npm pack --silent @e965/xlsx@0.20.3
+          tar -xzf e965-xlsx-0.20.3.tgz
+          echo "LECTEUR_EXCEL=$PWD/package/dist/xlsx.full.min.js" >> "$GITHUB_ENV"
+
+      - run: python -m pytest tests -q

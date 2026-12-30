@@ -1,0 +1,89 @@
+{
+  "exemple": "Entreprises, chiffres et liens inventés. Ce fichier montre le format attendu.",
+  "date": "2026-12-23",
+  "resume_objet": "les taux ne bougent pas, le crédit immobilier non plus",
+  "introduction": "Une matinée calme, avec trois nouvelles qui touchent directement le budget des ménages.",
+  "essentiel": [
+    "La banque centrale garde son taux directeur : le marché s'y attendait et n'a presque pas réagi.",
+    "Les taux des crédits immobiliers restent proches de 3 % sur vingt ans.",
+    "Le prix de gros de l'électricité recule grâce à un mois venteux."
+  ],
+  "actualites": [
+    {
+      "rubrique": "Économie",
+      "titre": "La banque centrale garde ses taux et prend son temps",
+      "fait": "Le taux directeur reste à 2 %. La présidente veut voir les prochains chiffres d'inflation avant de décider d'une nouvelle baisse.",
+      "lecture": "Les crédits ne baisseront pas tout de suite, et les livrets gardent leur rendement quelques mois de plus.",
+      "source_nom": "Le Journal des Taux",
+      "source_url": "https://example.com/banque-centrale-taux",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Immobilier",
+      "titre": "Emprunter sur vingt ans coûte toujours autour de 3 %",
+      "fait": "Le taux moyen relevé par les courtiers est de 3,05 % ce mois-ci, contre 3,08 % le mois dernier.",
+      "lecture": "L'écart est trop faible pour changer un projet. Le montant de l'apport pèse bien plus dans la réponse de la banque.",
+      "source_nom": "Observatoire du Crédit",
+      "source_url": "https://example.com/credit-immobilier",
+      "date": "2026-12-21",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Énergie",
+      "titre": "L'électricité moins chère sur le marché de gros",
+      "fait": "Le prix moyen du mois recule de 12 %. Les éoliennes ont beaucoup produit.",
+      "lecture": "La facture des particuliers ne suit pas tout de suite : elle dépend surtout des contrats signés l'année précédente.",
+      "source_nom": "La Lettre de l'Énergie",
+      "source_url": "https://example.com/electricite-gros",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Technologie",
+      "titre": "Un fabricant de puces double son usine européenne",
+      "fait": "Le groupe investit 3 milliards d'euros sur quatre ans et annonce 1 200 emplois.",
+      "lecture": "L'Europe produit encore peu de puces récentes. L'usine n'ouvrira qu'en 2030, donc rien ne change à court terme.",
+      "source_nom": "Le Fil Techno",
+      "source_url": "https://example.com/usine-puces",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Épargne",
+      "titre": "Le livret réglementé pourrait baisser au prochain calcul",
+      "fait": "La formule de calcul donne un taux inférieur de 0,2 point. La décision finale revient au ministre.",
+      "lecture": "Sur 5 000 € placés, l'écart serait de 10 € par an.",
+      "source_nom": "Fonds et Épargne",
+      "source_url": "https://example.com/livret-calcul",
+      "date": "2026-12-21",
+      "certitude": "probable"
+    },
+    {
+      "rubrique": "International",
+      "titre": "Wall Street finit en hausse, dans un marché peu actif",
+      "fait": "Les trois grands indices américains gagnent entre 0,4 % et 0,9 %, dans des volumes très faibles.",
+      "lecture": "Quand peu de titres s'échangent, un mouvement compte moins. Il faudra quelques séances pour voir s'il tient.",
+      "source_nom": "L'Écho des Marchés",
+      "source_url": "https://example.com/wall-street-hausse",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    }
+  ],
+  "agenda": [
+    {
+      "quand": "11 h 00",
+      "quoi": "Moral des consommateurs en zone euro, première estimation du mois.",
+      "source_url": "https://example.com/agenda-moral"
+    },
+    {
+      "quand": "14 h 30",
+      "quoi": "Commandes de biens durables aux États-Unis.",
+      "source_url": "https://example.com/agenda-commandes"
+    }
+  ],
+  "mini_lecon": {
+    "titre": "Le taux directeur, c'est quoi ?",
+    "texte": "C'est le taux auquel les banques se refinancent auprès de la banque centrale. Quand il monte, les crédits coûtent plus cher et l'épargne rapporte un peu plus. Quand il baisse, c'est l'inverse, avec quelques mois de retard."
+  }
+}

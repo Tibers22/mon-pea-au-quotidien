@@ -1,0 +1,20 @@
+name: Le fichier de mon courtier n'est pas reconnu
+description: Un export Excel ou CSV dont les colonnes ne sont pas lues
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Cette page est publique.** Donne seulement la ligne de titres du fichier, jamais tes lignes ni tes montants.
+  - type: input
+    id: courtier
+    attributes:
+      label: Ta banque ou ton courtier
+    validations:
+      required: true
+  - type: textarea
+    id: titres
+    attributes:
+      label: La ligne de titres du fichier
+      placeholder: "Libellé ; ISIN ; Qté ; PRU ; Cours ; Valorisation"
+    validations:
+      required: true

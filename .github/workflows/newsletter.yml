@@ -1,0 +1,92 @@
+# Mode GitHub, sans IA. Guide : installation/4-mode-github.md
+name: Newsletter
+
+on:
+  schedule:
+    # Minute, heure, puis trois étoiles, à l'heure de Paris. Exemple pour 8 h 30 : "30 8 * * *".
+    # Les jours d'envoi, le bilan et la pause se règlent dans mes-donnees/reglages.json.
+    - cron: "12 7 * * *"
+      timezone: "Europe/Paris"
+  workflow_dispatch:
+    inputs:
+      mail:
+        description: "Que faire maintenant ?"
+        type: choice
+        options: [test, newsletter, rien-na-change]
+        default: test
+
+permissions:
+  contents: write # pour enregistrer le journal des envois
+
+concurrency:
+  group: newsletter
+
+jobs:
+  envoyer:
+    if: vars.NEWSLETTER_ACTIVE == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FEUILLE_DE_COURS: ${{ vars.FEUILLE_DE_COURS }}
+    steps:
+      - name: Vérifier que ce dépôt est privé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "true" ]; then
+            echo "::error::Ce dépôt est public : tout le monde verrait ton portefeuille. Passe-le en privé (Settings, Danger Zone)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: "requirements*.txt"
+
+      - name: Installer les bibliothèques
+        run: |
+          pip install --quiet -r requirements.txt
+          if [ -z "$FEUILLE_DE_COURS" ]; then
+            pip install --quiet -r requirements-yahoo.txt
+          fi
+
+      - name: Fabriquer et envoyer
+        env:
+          MAIL_DEMANDE: ${{ inputs.mail }}
+          MAIL_MOT_DE_PASSE: ${{ secrets.MAIL_MOT_DE_PASSE }}
+          MAIL_EXPEDITEUR: ${{ secrets.MAIL_EXPEDITEUR }}
+          MAIL_SERVEUR: ${{ secrets.MAIL_SERVEUR }}
+          MAIL_PORT: ${{ secrets.MAIL_PORT }}
+          RESEND_CLE: ${{ secrets.RESEND_CLE }}
+          RESEND_EXPEDITEUR: ${{ secrets.RESEND_EXPEDITEUR }}
+          BREVO_CLE: ${{ secrets.BREVO_CLE }}
+          BREVO_EXPEDITEUR: ${{ secrets.BREVO_EXPEDITEUR }}
+        run: |
+          if [ "$MAIL_DEMANDE" = "test" ]; then
+            python newsletter.py test --envoyer
+          elif [ "$MAIL_DEMANDE" = "newsletter" ]; then
+            python newsletter.py quotidien --envoyer --forcer
+          elif [ "$MAIL_DEMANDE" = "rien-na-change" ]; then
+            python newsletter.py rien-na-change
+          else
+            python newsletter.py quotidien --envoyer
+          fi
+
+      - name: Enregistrer le journal
+        run: |
+          if [ -f mes-donnees/journal.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add --force mes-donnees/journal.json
+            if [ -f mes-donnees/portefeuille.json ]; then
+              git add --force mes-donnees/portefeuille.json
+            fi
+            if ! git diff --cached --quiet; then
+              git commit --quiet -m "Journal du $(TZ=Europe/Paris date +%F)"
+              git pull --quiet --rebase
+              git push --quiet
+            fi
+          fi

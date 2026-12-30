@@ -1,0 +1,8 @@
+Relevé de portefeuille	PEA n° XXXX
+Édité le 23/12/2026
+
+Valeur	Code ISIN	Qté	Prix de revient unitaire (€)	Cours	Valorisation (€)	+/- value
+AMUNDI MSCI WORLD SWAP	LU1681043599	8	610,20	712,86	5 702,88	+821,28
+TOTALENERGIES	FR0000120271	40	55,30	79,03	3 161,20	+949,20
+Liquidités					1 250,40	
+Total					10 114,48	

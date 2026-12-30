@@ -1,0 +1,2 @@
+# Seulement si tu n'as pas de feuille de cours Google Sheets.
+yfinance==1.9.0

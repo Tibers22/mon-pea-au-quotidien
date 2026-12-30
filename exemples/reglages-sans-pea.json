@@ -1,0 +1,25 @@
+{
+  "envoi": {
+    "mode": "resend",
+    "adresse": "sacha@example.com",
+    "jours": "tous"
+  },
+  "apparence": {
+    "style": "quotidien",
+    "couleur": "bordeaux",
+    "mise_en_page": "aeree"
+  },
+  "lecture": {
+    "duree": 10
+  },
+  "pea": {
+    "a_un_pea": false
+  },
+  "actualites": {
+    "domaines": [
+      "general",
+      "immobilier",
+      "technologie"
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "a_propos": "Une astuce par semaine, en fin de newsletter, sur une option que la personne n'utilise pas encore. « si » : l'astuce n'est montrée que si chaque réglage a cette valeur (« vide » pour un texte ou une liste). « avec » : la page privée (tableau) ou une boîte mail relue (mail) est nécessaire. Chaque texte est en tu, puis en vous. Une fois la liste finie, plus rien.",
+  "astuces": [
+    {
+      "id": "operation", "branche": "avec_pea", "si": {}, "avec": "",
+      "texte": ["Après un achat, inutile de refaire des captures : écris « acheté 5 Air Liquide à 172 € », je recalcule la quantité et le prix moyen.", "Après un achat, inutile de refaire des captures : écrivez « acheté 5 Air Liquide à 172 € », je recalcule la quantité et le prix moyen."]
+    },
+    {
+      "id": "pourquoi", "branche": "avec_pea", "si": {"pea.reperes": "vide"}, "avec": "",
+      "texte": ["Tu peux noter pourquoi tu as acheté chaque valeur. Le jour où elle baisse ou fait parler d'elle, je te rappelle ta raison.", "Vous pouvez noter pourquoi vous avez acheté chaque valeur. Le jour où elle baisse ou fait parler d'elle, je vous rappelle votre raison."]
+    },
+    {
+      "id": "regle", "branche": "avec_pea", "si": {"alertes.ma_regle": "vide"}, "avec": "",
+      "texte": ["Écris une règle à froid, par exemple « j'attends deux jours avant d'agir ». Je te la ressors les jours de forte baisse, et seulement ceux-là.", "Écrivez une règle à froid, par exemple « j'attends deux jours avant d'agir ». Je vous la ressors les jours de forte baisse, et seulement ceux-là."]
+    },
+    {
+      "id": "prix", "branche": "avec_pea", "si": {}, "avec": "",
+      "texte": ["Une valeur t'intéresse à un certain prix ? Dis-moi « préviens-moi si LVMH passe sous 500 € ».", "Une valeur vous intéresse à un certain prix ? Dites-moi « prévenez-moi si LVMH passe sous 500 € »."]
+    },
+    {
+      "id": "ouverture", "branche": "avec_pea", "si": {"pea.ouverture": "vide"}, "avec": "",
+      "texte": ["Donne-moi la date du premier versement sur ton PEA : je te préviendrai un mois avant ses cinq ans, quand les règles de retrait changent.", "Donnez-moi la date du premier versement sur votre PEA : je vous préviendrai un mois avant ses cinq ans, quand les règles de retrait changent."]
+    },
+    {
+      "id": "envies", "branche": "tous", "si": {"actualites.envies": "vide"}, "avec": "",
+      "texte": ["Trop de politique, pas assez de technologie ? Dis-le-moi avec tes mots, j'en tiens compte à chaque newsletter.", "Trop de politique, pas assez de technologie ? Dites-le-moi avec vos mots, j'en tiens compte à chaque newsletter."]
+    },
+    {
+      "id": "ecouter", "branche": "tous", "si": {"lecture.ecouter": true}, "avec": "tableau",
+      "texte": ["Pas le temps de lire ? « Écouter », en haut du mail, ouvre ta page, qui lit la newsletter à voix haute.", "Pas le temps de lire ? « Écouter », en haut du mail, ouvre votre page, qui lit la newsletter à voix haute."]
+    },
+    {
+      "id": "achat_regulier", "branche": "avec_pea", "si": {"pea.achat_regulier": "non"}, "avec": "",
+      "texte": ["Tu investis chaque mois ? Donne-moi le jour et le montant, je te le rappelle le moment venu.", "Vous investissez chaque mois ? Donnez-moi le jour et le montant, je vous le rappelle le moment venu."]
+    },
+    {
+      "id": "conseiller", "branche": "avec_pea", "si": {"pea.conseiller": "non"}, "avec": "",
+      "texte": ["Un conseiller t'appelle régulièrement ? Dis-moi quel jour : la newsletter d'avant te prépare trois questions à lui poser.", "Un conseiller vous appelle régulièrement ? Dites-moi quel jour : la newsletter d'avant vous prépare trois questions à lui poser."]
+    },
+    {
+      "id": "comparaison", "branche": "avec_pea", "si": {"pea.comparaison": "aucun"}, "avec": "",
+      "texte": ["La courbe de ton PEA peut être comparée au CAC 40 ou aux actions du monde entier. Tes versements ne faussent pas la comparaison.", "La courbe de votre PEA peut être comparée au CAC 40 ou aux actions du monde entier. Vos versements ne faussent pas la comparaison."]
+    },
+    {
+      "id": "montants", "branche": "avec_pea", "si": {"rubriques.montants": true}, "avec": "",
+      "texte": ["Tu lis tes mails dans les transports ? Les montants en euros peuvent être masqués, il ne reste que les pourcentages.", "Vous lisez vos mails dans les transports ? Les montants en euros peuvent être masqués, il ne reste que les pourcentages."]
+    },
+    {
+      "id": "bilan", "branche": "tous", "si": {"envoi.bilan": "non"}, "avec": "",
+      "texte": ["Tu préfères prendre du recul le week-end ? Un bilan de la semaine peut arriver le samedi ou le dimanche.", "Vous préférez prendre du recul le week-end ? Un bilan de la semaine peut arriver le samedi ou le dimanche."]
+    }
+  ]
+}

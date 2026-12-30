@@ -1,0 +1,86 @@
+{
+  "a_propos": "Des points de départ pour le tableau de bord : un clic règle plusieurs options, et tout reste modifiable ensuite. Chaque clé est l'identifiant d'une question de questions.json.",
+  "profils": [
+    {
+      "id": "essentiel",
+      "nom": "L'essentiel",
+      "resume": "Cinq minutes, du lundi au vendredi.",
+      "reglages": {
+        "envoi.jours": "semaine",
+        "envoi.bilan": "non",
+        "lecture.duree": 5,
+        "rubriques.indices": true,
+        "rubriques.economie": true,
+        "rubriques.agenda": true,
+        "rubriques.mini_lecon": true,
+        "rubriques.montants": true,
+        "rubriques.repartition": true,
+        "rubriques.evolution": true,
+        "rubriques.graphique": true,
+        "pea.comparaison": "aucun",
+        "rubriques.calendrier": true
+      }
+    },
+    {
+      "id": "complet",
+      "nom": "Le complet",
+      "resume": "Quinze minutes, un bilan le dimanche, ton PEA comparé au monde.",
+      "reglages": {
+        "envoi.jours": "semaine",
+        "envoi.bilan": "dimanche",
+        "lecture.duree": 15,
+        "rubriques.indices": true,
+        "rubriques.economie": true,
+        "rubriques.agenda": true,
+        "rubriques.mini_lecon": true,
+        "rubriques.montants": true,
+        "rubriques.repartition": true,
+        "rubriques.evolution": true,
+        "rubriques.graphique": true,
+        "pea.comparaison": "monde",
+        "rubriques.calendrier": true
+      }
+    },
+    {
+      "id": "hebdo",
+      "nom": "Une fois par semaine",
+      "resume": "Dix minutes, seulement le samedi matin.",
+      "reglages": {
+        "envoi.jours": "choisis",
+        "envoi.jours_choisis": ["samedi"],
+        "envoi.bilan": "samedi",
+        "lecture.duree": 10,
+        "rubriques.indices": true,
+        "rubriques.economie": true,
+        "rubriques.agenda": true,
+        "rubriques.mini_lecon": true,
+        "rubriques.montants": true,
+        "rubriques.repartition": true,
+        "rubriques.evolution": true,
+        "rubriques.graphique": true,
+        "pea.comparaison": "aucun",
+        "rubriques.calendrier": true
+      }
+    },
+    {
+      "id": "leger",
+      "nom": "Le plus léger",
+      "resume": "Trois nouvelles, le graphique, aucun montant en euros.",
+      "reglages": {
+        "envoi.jours": "bourse",
+        "envoi.bilan": "non",
+        "lecture.duree": 5,
+        "rubriques.indices": true,
+        "rubriques.economie": false,
+        "rubriques.agenda": false,
+        "rubriques.mini_lecon": false,
+        "rubriques.montants": false,
+        "rubriques.repartition": false,
+        "rubriques.evolution": false,
+        "rubriques.graphique": true,
+        "pea.comparaison": "aucun",
+        "rubriques.calendrier": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "a_propos": "Questions à poser à son conseiller, choisies à tour de rôle quand aucune IA n'écrit la newsletter. Aucune ne pousse à acheter ou à vendre : elles demandent des chiffres et des raisons.",
+  "questions": [
+    "Combien me coûte mon PEA par an, tout compris : tenue de compte, droits de garde, courtage et frais des fonds ?",
+    "Si l'un de mes fonds suit un indice, quel est l'écart entre les deux sur cinq ans, frais déduits ?",
+    "Touchez-vous une commission sur les fonds que vous me proposez ?",
+    "Quelle part de mon PEA est investie dans une seule entreprise, un seul secteur ou un seul pays ?",
+    "Que se passe-t-il pour mon PEA si les marchés perdent 30 % ? Avons-nous prévu quelque chose ?",
+    "Quelles opérations attendent une réponse de ma part, et jusqu'à quelle date ?",
+    "Pourquoi ce fonds plutôt qu'un autre qui suit le même marché ? Comment se comparent leurs frais ?",
+    "Que rapportent mes espèces en attendant d'être investies ?",
+    "Qu'est-ce qui a le plus compté dans la performance de mon PEA ce trimestre ?",
+    "Dans quel cas me recommanderiez-vous de ne rien faire ?",
+    "Mes placements correspondent-ils toujours à l'horizon et au risque que nous avions notés ?",
+    "Combien d'ordres ont été passés cette année, et combien ont-ils coûté ?",
+    "Si je veux transférer mon PEA ailleurs, combien de temps et combien d'argent cela demande-t-il ?",
+    "Quels titres de mon PEA pourraient ne plus y être autorisés, et que se passerait-il ?",
+    "Comment mes dividendes sont-ils utilisés : réinvestis, ou laissés en espèces ?"
+  ]
+}

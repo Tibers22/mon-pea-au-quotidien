@@ -1,0 +1,1417 @@
+{
+  "version": 2,
+  "a_propos": "Source unique des questions. L'IA les pose à l'installation, le tableau de bord en fait des boutons, le moteur vérifie les réponses. Une question ajoutée ici apparaît partout. « branche » dit à qui on la pose : tous, avec_pea ou sans_pea. « moment » dit quand : installation (l'IA la pose) ou plus_tard (l'IA garde la valeur par défaut et le dit). « avance » la range dans « Plus d'options » du tableau de bord. « visible_si » cache une question tant qu'une autre n'a pas la bonne réponse : « valeur » pour une seule, « parmi » pour plusieurs.",
+  "etapes": [
+    {
+      "id": "envoi",
+      "titre": "Recevoir les mails",
+      "branche": "tous"
+    },
+    {
+      "id": "apparence",
+      "titre": "L'apparence",
+      "branche": "tous"
+    },
+    {
+      "id": "lecture",
+      "titre": "La lecture",
+      "branche": "tous"
+    },
+    {
+      "id": "pea",
+      "titre": "Ton PEA",
+      "branche": "tous"
+    },
+    {
+      "id": "alertes",
+      "titre": "Les alertes",
+      "branche": "avec_pea"
+    },
+    {
+      "id": "actualites",
+      "titre": "Les sujets suivis",
+      "branche": "tous"
+    },
+    {
+      "id": "rubriques",
+      "titre": "Les rubriques",
+      "branche": "tous"
+    }
+  ],
+  "questions": [
+    {
+      "id": "envoi.mode",
+      "etape": "envoi",
+      "branche": "tous",
+      "moment": "installation",
+      "type": "choix",
+      "question": "Avec quoi envoyer les mails ?",
+      "aide": "Pour le mode sans IA. Avec Claude ou ChatGPT, ta newsletter part de ton Gmail.",
+      "defaut": "mail_perso",
+      "choix": [
+        {
+          "valeur": "mail_perso",
+          "libelle": "Ma messagerie",
+          "resume": "La newsletter part de ta boîte et arrive dans ta boîte.",
+          "pour": [
+            "Aucun compte à créer.",
+            "Ça arrive presque toujours en boîte de réception, puisque tu t'écris à toi-même."
+          ],
+          "contre": [
+            "Il faut un mot de passe d'application, donc la validation en deux étapes.",
+            "Outlook et Hotmail n'en donnent plus : prends alors Resend."
+          ]
+        },
+        {
+          "valeur": "resend",
+          "libelle": "Un compte Resend",
+          "resume": "Un service d'envoi séparé de ta boîte. Le plus simple des deux si tu n'as pas de nom de domaine.",
+          "pour": [
+            "Ta boîte mail n'est jamais connectée : une clé suffit, et tu peux la supprimer à tout moment.",
+            "Gratuit jusqu'à 100 mails par jour et 3 000 par mois.",
+            "Marche sans nom de domaine pour s'écrire à soi-même."
+          ],
+          "contre": [
+            "Un compte à créer.",
+            "Sans domaine vérifié, l'envoi ne marche que vers l'adresse de ton compte Resend."
+          ]
+        },
+        {
+          "valeur": "brevo",
+          "libelle": "Un compte Brevo",
+          "resume": "Un service d'envoi français. À choisir si tu as ton propre nom de domaine.",
+          "pour": [
+            "Ta boîte mail n'est jamais connectée.",
+            "Gratuit jusqu'à 300 mails par jour.",
+            "Service français, interface en français."
+          ],
+          "contre": [
+            "Un compte à créer et un expéditeur à valider.",
+            "Avec une adresse d'expéditeur gratuite (Gmail, Yahoo, Outlook), Brevo prévient que les mails risquent le rejet ou les spams."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "envoi.adresse",
+      "etape": "envoi",
+      "branche": "tous",
+      "moment": "installation",
+      "type": "adresse",
+      "question": "À quelle adresse dois-je l'envoyer ?",
+      "aide": "Une seule adresse : la tienne. Avec Resend sans nom de domaine, mets l'adresse de ton compte Resend.",
+      "defaut": ""
+    },
+    {
+      "id": "envoi.heure",
+      "etape": "envoi",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "heure",
+      "question": "À quelle heure ?",
+      "aide": "Heure de Paris. À la Bourse de Paris, les échanges commencent à 9 h.",
+      "defaut": "07:15"
+    },
+    {
+      "id": "envoi.jours",
+      "etape": "envoi",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Quels jours ?",
+      "defaut": "semaine",
+      "choix": [
+        {
+          "valeur": "semaine",
+          "libelle": "Du lundi au vendredi",
+          "resume": "Même un jour férié : elle dit alors que la Bourse est fermée."
+        },
+        {
+          "valeur": "bourse",
+          "libelle": "Les jours de Bourse",
+          "resume": "Du lundi au vendredi, sauf quand la Bourse de Paris est fermée."
+        },
+        {
+          "valeur": "tous",
+          "libelle": "Tous les jours",
+          "resume": "Le week-end, elle prend du recul."
+        },
+        {
+          "valeur": "choisis",
+          "libelle": "Mes jours",
+          "resume": "Un seul jour coché donne une newsletter par semaine."
+        }
+      ]
+    },
+    {
+      "id": "envoi.jours_choisis",
+      "etape": "envoi",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix_multiple",
+      "question": "Lesquels ?",
+      "defaut": [
+        "lundi",
+        "mercredi",
+        "vendredi"
+      ],
+      "choix": [
+        {
+          "valeur": "lundi",
+          "libelle": "Lundi"
+        },
+        {
+          "valeur": "mardi",
+          "libelle": "Mardi"
+        },
+        {
+          "valeur": "mercredi",
+          "libelle": "Mercredi"
+        },
+        {
+          "valeur": "jeudi",
+          "libelle": "Jeudi"
+        },
+        {
+          "valeur": "vendredi",
+          "libelle": "Vendredi"
+        },
+        {
+          "valeur": "samedi",
+          "libelle": "Samedi"
+        },
+        {
+          "valeur": "dimanche",
+          "libelle": "Dimanche"
+        }
+      ],
+      "visible_si": {
+        "id": "envoi.jours",
+        "valeur": "choisis"
+      }
+    },
+    {
+      "id": "envoi.bilan",
+      "etape": "envoi",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Un bilan de la semaine ?",
+      "aide": "Ce qui a compté, tes valeurs sur la semaine et les rendez-vous de la suivante. Il remplace la newsletter ce jour-là.",
+      "defaut": "non",
+      "choix": [
+        {
+          "valeur": "non",
+          "libelle": "Non"
+        },
+        {
+          "valeur": "samedi",
+          "libelle": "Le samedi"
+        },
+        {
+          "valeur": "dimanche",
+          "libelle": "Le dimanche"
+        }
+      ]
+    },
+    {
+      "id": "envoi.reprise",
+      "etape": "envoi",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "date",
+      "question": "En pause, reprise le",
+      "aide": "Vacances ? Ni newsletter ni alerte avant cette date. Tout repart ensuite sans rien faire.",
+      "defaut": ""
+    },
+    {
+      "id": "envoi.nouveautes",
+      "etape": "envoi",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Me prévenir d'une nouvelle version",
+      "aide": "Un mot en fin de newsletter quand le projet s'améliore. Rien ne s'installe sans ton accord.",
+      "defaut": true
+    },
+    {
+      "id": "apparence.style",
+      "etape": "apparence",
+      "branche": "tous",
+      "moment": "installation",
+      "type": "choix",
+      "question": "Quel style te donne envie de la lire ?",
+      "defaut": "lettre",
+      "choix": [
+        {
+          "valeur": "lettre",
+          "libelle": "La lettre",
+          "resume": "Newsletter classique : aérée, chaleureuse, facile à lire sur téléphone."
+        },
+        {
+          "valeur": "terminal",
+          "libelle": "Le terminal",
+          "resume": "Dense, tout en chiffres et en tableaux, dans l'esprit d'un écran Bloomberg."
+        },
+        {
+          "valeur": "quotidien",
+          "libelle": "Le quotidien",
+          "resume": "Titres à empattements et filets fins, dans l'esprit d'un journal comme le New York Times."
+        },
+        {
+          "valeur": "epure",
+          "libelle": "L'épuré",
+          "resume": "Du texte et presque rien d'autre, comme le mail d'un ami."
+        }
+      ]
+    },
+    {
+      "id": "apparence.couleur",
+      "etape": "apparence",
+      "branche": "tous",
+      "moment": "installation",
+      "type": "couleur",
+      "question": "Quelle couleur ?",
+      "aide": "Une couleur trop claire est foncée automatiquement pour que le texte reste lisible.",
+      "defaut": "bleu_nuit",
+      "choix": [
+        {
+          "valeur": "bleu_nuit",
+          "libelle": "Bleu nuit",
+          "couleur": "#16284F"
+        },
+        {
+          "valeur": "vert_sapin",
+          "libelle": "Vert sapin",
+          "couleur": "#1D4D3A"
+        },
+        {
+          "valeur": "bordeaux",
+          "libelle": "Bordeaux",
+          "couleur": "#7A1F33"
+        },
+        {
+          "valeur": "petrole",
+          "libelle": "Pétrole",
+          "couleur": "#0E5A6B"
+        },
+        {
+          "valeur": "encre",
+          "libelle": "Encre",
+          "couleur": "#1C1C1C"
+        },
+        {
+          "valeur": "perso",
+          "libelle": "Ma couleur"
+        }
+      ]
+    },
+    {
+      "id": "apparence.couleur_perso",
+      "etape": "apparence",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "code_couleur",
+      "question": "Le code de ta couleur",
+      "defaut": "#5A3E8C",
+      "visible_si": {
+        "id": "apparence.couleur",
+        "valeur": "perso"
+      }
+    },
+    {
+      "id": "apparence.fond",
+      "etape": "apparence",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Quel fond ?",
+      "defaut": "clair",
+      "choix": [
+        {
+          "valeur": "clair",
+          "libelle": "Clair"
+        },
+        {
+          "valeur": "sombre",
+          "libelle": "Sombre",
+          "resume": "Des chiffres clairs sur fond presque noir."
+        }
+      ]
+    },
+    {
+      "id": "apparence.mise_en_page",
+      "etape": "apparence",
+      "branche": "tous",
+      "moment": "installation",
+      "type": "choix",
+      "question": "Quelle mise en page ?",
+      "defaut": "aeree",
+      "choix": [
+        {
+          "valeur": "aeree",
+          "libelle": "Aérée",
+          "resume": "De l'espace entre les blocs."
+        },
+        {
+          "valeur": "compacte",
+          "libelle": "Compacte",
+          "resume": "Plus d'informations par écran."
+        }
+      ]
+    },
+    {
+      "id": "apparence.taille_texte",
+      "etape": "apparence",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Taille du texte",
+      "defaut": "normale",
+      "choix": [
+        {
+          "valeur": "normale",
+          "libelle": "Normale"
+        },
+        {
+          "valeur": "grande",
+          "libelle": "Grande"
+        },
+        {
+          "valeur": "tres_grande",
+          "libelle": "Très grande"
+        }
+      ],
+      "avance": true
+    },
+    {
+      "id": "apparence.hausse_baisse",
+      "etape": "apparence",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Hausses et baisses",
+      "defaut": "vert_rouge",
+      "choix": [
+        {
+          "valeur": "vert_rouge",
+          "libelle": "Vert et rouge"
+        },
+        {
+          "valeur": "bleu_orange",
+          "libelle": "Bleu et orange",
+          "resume": "Plus faciles à distinguer en cas de daltonisme."
+        }
+      ],
+      "avance": true
+    },
+    {
+      "id": "apparence.titre",
+      "etape": "apparence",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "texte",
+      "question": "Le nom de ta newsletter",
+      "aide": "Laisse vide pour garder « Le Quotidien PEA » (ou « Le Quotidien Éco » sans PEA).",
+      "longueur_max": 32,
+      "defaut": "",
+      "avance": true
+    },
+    {
+      "id": "lecture.duree",
+      "etape": "lecture",
+      "branche": "tous",
+      "moment": "installation",
+      "type": "choix",
+      "question": "Combien de temps veux-tu y passer le matin ?",
+      "defaut": 5,
+      "choix": [
+        {
+          "valeur": 5,
+          "libelle": "5 min",
+          "resume": "3 ou 4 actualités."
+        },
+        {
+          "valeur": 10,
+          "libelle": "10 min",
+          "resume": "5 à 7 actualités."
+        },
+        {
+          "valeur": 15,
+          "libelle": "15 min",
+          "resume": "7 à 9 actualités, avec plus de contexte."
+        },
+        {
+          "valeur": 20,
+          "libelle": "20 min",
+          "resume": "Jusqu'à 12 actualités."
+        }
+      ]
+    },
+    {
+      "id": "lecture.niveau",
+      "etape": "lecture",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Ton niveau en finance",
+      "defaut": "debutant",
+      "choix": [
+        {
+          "valeur": "debutant",
+          "libelle": "Je débute",
+          "resume": "Chaque terme technique est expliqué en quelques mots."
+        },
+        {
+          "valeur": "confirme",
+          "libelle": "Je connais",
+          "resume": "Pas de définitions, plus de chiffres."
+        }
+      ]
+    },
+    {
+      "id": "lecture.tu_ou_vous",
+      "etape": "lecture",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Tu ou vous ?",
+      "aide": "Pour les mails. Cette page, elle, te tutoie.",
+      "defaut": "tu",
+      "choix": [
+        {
+          "valeur": "tu",
+          "libelle": "Tu"
+        },
+        {
+          "valeur": "vous",
+          "libelle": "Vous"
+        }
+      ]
+    },
+    {
+      "id": "lecture.en_parler",
+      "etape": "lecture",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Un lien pour en parler avec ton IA ?",
+      "aide": "Sous chaque actualité. Il ouvre une conversation avec ta question déjà écrite. Rien sur ton PEA n'y figure.",
+      "defaut": "non",
+      "choix": [
+        {
+          "valeur": "non",
+          "libelle": "Sans lien"
+        },
+        {
+          "valeur": "claude",
+          "libelle": "Avec Claude"
+        },
+        {
+          "valeur": "chatgpt",
+          "libelle": "Avec ChatGPT"
+        }
+      ]
+    },
+    {
+      "id": "lecture.ecouter",
+      "etape": "lecture",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Un lien pour l'écouter",
+      "aide": "En haut du mail. Ta page la lit à voix haute, avec la voix de ton téléphone.",
+      "defaut": true
+    },
+    {
+      "id": "lecture.prenom",
+      "etape": "lecture",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "texte",
+      "question": "Ton prénom",
+      "aide": "Facultatif. Il sert au « Bonjour » des styles lettre et épuré.",
+      "longueur_max": 30,
+      "defaut": "",
+      "avance": true
+    },
+    {
+      "id": "lecture.recherches",
+      "etape": "lecture",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Combien de recherches par newsletter ?",
+      "aide": "C'est ce qui consomme le plus de ton abonnement d'IA.",
+      "defaut": 10,
+      "choix": [
+        {
+          "valeur": 5,
+          "libelle": "5 au plus",
+          "resume": "Le plus économe."
+        },
+        {
+          "valeur": 10,
+          "libelle": "10 au plus",
+          "resume": "Le bon équilibre."
+        },
+        {
+          "valeur": 15,
+          "libelle": "15 au plus",
+          "resume": "Pour les longues durées de lecture."
+        }
+      ],
+      "avance": true
+    },
+    {
+      "id": "pea.a_un_pea",
+      "etape": "pea",
+      "branche": "tous",
+      "moment": "installation",
+      "type": "oui_non",
+      "question": "As-tu un PEA ?",
+      "aide": "Si tu réponds non, la newsletter parle d'actualité financière générale et tu ne verras plus rien sur les portefeuilles ni sur les alertes.",
+      "defaut": null
+    },
+    {
+      "id": "pea.mode_saisie",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "installation",
+      "type": "choix",
+      "question": "Comment préfères-tu me donner ton PEA ?",
+      "aide": "Tout marche, et tu peux changer de façon à chaque fois.",
+      "defaut": "fichier",
+      "choix": [
+        {
+          "valeur": "captures",
+          "libelle": "Des captures d'écran",
+          "resume": "De l'application de ta banque, autant qu'il en faut. Je te dis s'il en manque une."
+        },
+        {
+          "valeur": "fichier",
+          "libelle": "Un fichier",
+          "resume": "L'export de ton courtier ou ton propre tableau, en Excel, CSV ou PDF."
+        },
+        {
+          "valeur": "main",
+          "libelle": "Je l'écris ou je le dicte",
+          "resume": "« 15 Air Liquide achetées 170 € », ligne par ligne ou en une phrase."
+        },
+        {
+          "valeur": "plus_tard",
+          "libelle": "Plus tard",
+          "resume": "En attendant, la newsletter fait comme si tu n'avais pas de PEA."
+        }
+      ]
+    },
+    {
+      "id": "pea.frequence_maj",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "installation",
+      "type": "choix",
+      "question": "Tous les combien veux-tu mettre ton portefeuille à jour ?",
+      "aide": "À ce rythme, un petit message en fin de newsletter te demande si tu as acheté ou vendu. Un bouton suffit pour dire que rien n'a changé.",
+      "defaut": "mois",
+      "choix": [
+        {
+          "valeur": "semaine",
+          "libelle": "Chaque semaine"
+        },
+        {
+          "valeur": "quinzaine",
+          "libelle": "Toutes les deux semaines"
+        },
+        {
+          "valeur": "mois",
+          "libelle": "Chaque mois",
+          "resume": "Le bon rythme pour la plupart des gens."
+        },
+        {
+          "valeur": "trimestre",
+          "libelle": "Chaque trimestre"
+        },
+        {
+          "valeur": "jamais",
+          "libelle": "Sans rappel"
+        }
+      ]
+    },
+    {
+      "id": "pea.valeurs_suivies",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "installation",
+      "type": "valeurs",
+      "question": "Quelles valeurs veux-tu surveiller en priorité ?",
+      "aide": "Celles de ton PEA, ou d'autres que tu n'as pas encore. Sans choix, toutes tes lignes sont suivies de la même façon.",
+      "defaut": []
+    },
+    {
+      "id": "pea.horizon",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Ton horizon de placement",
+      "defaut": "long",
+      "choix": [
+        {
+          "valeur": "long",
+          "libelle": "Long terme",
+          "resume": "Cinq ans et plus. Le ton replace les baisses dans la durée."
+        },
+        {
+          "valeur": "court",
+          "libelle": "Court terme",
+          "resume": "Moins de cinq ans. Le ton insiste sur les échéances proches."
+        }
+      ]
+    },
+    {
+      "id": "pea.plafond",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Ton plafond de versements",
+      "aide": "Le plafond porte sur l'argent versé, pas sur la valeur du PEA.",
+      "defaut": "classique",
+      "choix": [
+        {
+          "valeur": "classique",
+          "libelle": "150 000 €",
+          "resume": "PEA classique."
+        },
+        {
+          "valeur": "jeune",
+          "libelle": "20 000 €",
+          "resume": "Majeur encore rattaché au foyer fiscal de ses parents."
+        },
+        {
+          "valeur": "avec_pme",
+          "libelle": "225 000 €",
+          "resume": "PEA et PEA-PME réunis, dont 150 000 € au plus sur le PEA."
+        }
+      ]
+    },
+    {
+      "id": "pea.versements",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "montant",
+      "question": "Total déjà versé sur ton PEA (€)",
+      "aide": "Facultatif. Il sert à suivre le plafond.",
+      "minimum": 0,
+      "maximum": 225000,
+      "defaut": null
+    },
+    {
+      "id": "pea.ouverture",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "date",
+      "question": "Quand as-tu fait ton premier versement ?",
+      "aide": "C'est cette date qui ouvre le plan, pas la signature du contrat. Au bout de cinq ans, un retrait ne le ferme plus : je te préviens un mois avant.",
+      "defaut": ""
+    },
+    {
+      "id": "pea.achat_regulier",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Fais-tu des achats réguliers ?",
+      "aide": "La newsletter te rappelle le jour venu. Tu racontes ensuite l'achat en une phrase.",
+      "defaut": "non",
+      "choix": [
+        {
+          "valeur": "non",
+          "libelle": "Non"
+        },
+        {
+          "valeur": "semaine",
+          "libelle": "Chaque semaine"
+        },
+        {
+          "valeur": "mois",
+          "libelle": "Chaque mois"
+        },
+        {
+          "valeur": "trimestre",
+          "libelle": "Chaque trimestre"
+        }
+      ]
+    },
+    {
+      "id": "pea.achat_montant",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "montant",
+      "question": "Combien chaque fois (€) ?",
+      "defaut": null,
+      "minimum": 1,
+      "maximum": 150000,
+      "visible_si": {
+        "id": "pea.achat_regulier",
+        "parmi": [
+          "semaine",
+          "mois",
+          "trimestre"
+        ]
+      }
+    },
+    {
+      "id": "pea.achat_quoi",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "texte",
+      "question": "En quoi ?",
+      "aide": "Avec tes mots : « ETF Monde », « Air Liquide »…",
+      "defaut": "",
+      "longueur_max": 60,
+      "visible_si": {
+        "id": "pea.achat_regulier",
+        "parmi": [
+          "semaine",
+          "mois",
+          "trimestre"
+        ]
+      }
+    },
+    {
+      "id": "pea.achat_jour",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "nombre",
+      "question": "Quel jour du mois ?",
+      "defaut": 5,
+      "minimum": 1,
+      "maximum": 28,
+      "pas": 1,
+      "visible_si": {
+        "id": "pea.achat_regulier",
+        "parmi": [
+          "mois",
+          "trimestre"
+        ]
+      }
+    },
+    {
+      "id": "pea.conseiller",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Un conseiller t'appelle ?",
+      "aide": "La newsletter d'avant l'appel te prépare trois questions à lui poser.",
+      "defaut": "non",
+      "choix": [
+        {
+          "valeur": "non",
+          "libelle": "Non"
+        },
+        {
+          "valeur": "semaine",
+          "libelle": "Chaque semaine"
+        },
+        {
+          "valeur": "mois",
+          "libelle": "Chaque mois",
+          "resume": "La première semaine du mois."
+        }
+      ]
+    },
+    {
+      "id": "pea.conseiller_jour",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Quel jour ?",
+      "defaut": "mardi",
+      "choix": [
+        {
+          "valeur": "lundi",
+          "libelle": "Lundi"
+        },
+        {
+          "valeur": "mardi",
+          "libelle": "Mardi"
+        },
+        {
+          "valeur": "mercredi",
+          "libelle": "Mercredi"
+        },
+        {
+          "valeur": "jeudi",
+          "libelle": "Jeudi"
+        },
+        {
+          "valeur": "vendredi",
+          "libelle": "Vendredi"
+        }
+      ],
+      "visible_si": {
+        "id": "pea.conseiller",
+        "parmi": [
+          "semaine",
+          "mois"
+        ]
+      }
+    },
+    {
+      "id": "pea.reperes",
+      "etape": "pea",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "reperes",
+      "question": "Tes repères, valeur par valeur",
+      "aide": "Pourquoi tu l'as achetée, le poids que tu vises, un prix à surveiller. Tout est facultatif.",
+      "defaut": []
+    },
+    {
+      "id": "alertes.actives",
+      "etape": "alertes",
+      "branche": "avec_pea",
+      "moment": "installation",
+      "type": "oui_non",
+      "question": "Veux-tu un mail quand une de tes valeurs chute en cours de journée ?",
+      "aide": "Un seul mail par valeur et par jour.",
+      "defaut": true
+    },
+    {
+      "id": "alertes.moteur",
+      "etape": "alertes",
+      "branche": "avec_pea",
+      "moment": "installation",
+      "type": "choix",
+      "question": "Qui surveille les cours ?",
+      "aide": "Les deux premiers choix ne consomment aucun crédit d'IA.",
+      "defaut": "google",
+      "visible_si": {
+        "id": "alertes.actives",
+        "valeur": true
+      },
+      "choix": [
+        {
+          "valeur": "google",
+          "libelle": "Un script Google",
+          "resume": "Il vit dans ta feuille de cours Google Sheets. Gratuit, sans crédit, un copier-coller à faire."
+        },
+        {
+          "valeur": "github",
+          "libelle": "GitHub Actions",
+          "resume": "Pour le mode sans IA. Gratuit dans la limite offerte par GitHub, sans crédit."
+        },
+        {
+          "valeur": "ia",
+          "libelle": "Ton IA",
+          "resume": "Rien à installer, mais chaque passage consomme un peu de ton abonnement."
+        }
+      ]
+    },
+    {
+      "id": "alertes.sens",
+      "etape": "alertes",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Pour quels mouvements ?",
+      "defaut": "baisse",
+      "choix": [
+        {
+          "valeur": "baisse",
+          "libelle": "Les baisses"
+        },
+        {
+          "valeur": "deux",
+          "libelle": "Les baisses et les hausses"
+        }
+      ],
+      "visible_si": {
+        "id": "alertes.actives",
+        "valeur": true
+      }
+    },
+    {
+      "id": "alertes.seuil",
+      "etape": "alertes",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "nombre",
+      "question": "À partir de quel mouvement dans la journée ?",
+      "unite": "%",
+      "minimum": 1,
+      "maximum": 20,
+      "pas": 0.5,
+      "defaut": 5,
+      "visible_si": {
+        "id": "alertes.actives",
+        "valeur": true
+      }
+    },
+    {
+      "id": "alertes.baisse_lente",
+      "etape": "alertes",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Te signaler une baisse lente ?",
+      "aide": "Depuis le plus haut des trois derniers mois. C'est dit dans la newsletter, sans mail de plus.",
+      "defaut": 15,
+      "choix": [
+        {
+          "valeur": 0,
+          "libelle": "Non"
+        },
+        {
+          "valeur": 10,
+          "libelle": "10 %"
+        },
+        {
+          "valeur": 15,
+          "libelle": "15 %"
+        },
+        {
+          "valeur": 20,
+          "libelle": "20 %"
+        },
+        {
+          "valeur": 30,
+          "libelle": "30 %"
+        }
+      ]
+    },
+    {
+      "id": "alertes.ma_regle",
+      "etape": "alertes",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "texte",
+      "question": "Ta règle pour les mauvais jours",
+      "aide": "Écris à froid ce que tu veux te rappeler quand ça baisse. Par exemple : je relis pourquoi je l'ai achetée, et j'attends deux jours avant d'agir.",
+      "defaut": "",
+      "longueur_max": 200,
+      "lignes": 2
+    },
+    {
+      "id": "alertes.indices",
+      "etape": "alertes",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Prévenir aussi quand un grand indice chute",
+      "aide": "CAC 40, Euro Stoxx 50, DAX, S&P 500 ou Nasdaq-100 en baisse de 3 % ou plus. Les deux américains ouvrent à 15 h 30 : il faut au moins deux vérifications par séance pour les voir.",
+      "defaut": false,
+      "visible_si": {
+        "id": "alertes.actives",
+        "valeur": true
+      }
+    },
+    {
+      "id": "alertes.passages",
+      "etape": "alertes",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Combien de vérifications par séance ?",
+      "aide": "La Bourse de Paris est ouverte de 9 h à 17 h 30.",
+      "defaut": 3,
+      "visible_si": {
+        "id": "alertes.actives",
+        "valeur": true
+      },
+      "choix": [
+        {
+          "valeur": 1,
+          "libelle": "1",
+          "resume": "Vers 14 h."
+        },
+        {
+          "valeur": 2,
+          "libelle": "2",
+          "resume": "Vers 11 h et 16 h."
+        },
+        {
+          "valeur": 3,
+          "libelle": "3",
+          "resume": "Vers 11 h, 14 h et 17 h."
+        }
+      ],
+      "avance": true
+    },
+    {
+      "id": "actualites.domaines",
+      "etape": "actualites",
+      "branche": "sans_pea",
+      "moment": "installation",
+      "type": "choix_multiple",
+      "question": "Quels sujets veux-tu suivre ?",
+      "aide": "« Général » suffit si tu veux un tour d'horizon.",
+      "defaut": [
+        "general"
+      ],
+      "choix": [
+        {
+          "valeur": "general",
+          "libelle": "Général"
+        },
+        {
+          "valeur": "economie",
+          "libelle": "Économie et banques centrales"
+        },
+        {
+          "valeur": "bourse",
+          "libelle": "Bourse et entreprises"
+        },
+        {
+          "valeur": "technologie",
+          "libelle": "Technologie et IA"
+        },
+        {
+          "valeur": "energie",
+          "libelle": "Énergie et climat"
+        },
+        {
+          "valeur": "immobilier",
+          "libelle": "Immobilier et crédit"
+        },
+        {
+          "valeur": "epargne",
+          "libelle": "Épargne et impôts"
+        },
+        {
+          "valeur": "crypto",
+          "libelle": "Cryptoactifs"
+        },
+        {
+          "valeur": "international",
+          "libelle": "International"
+        }
+      ]
+    },
+    {
+      "id": "actualites.en_plus",
+      "etape": "actualites",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix_multiple",
+      "question": "D'autres sujets, en plus de ton PEA ?",
+      "aide": "Facultatif. Sans choix, elle parle de tes valeurs, des marchés et de l'économie.",
+      "defaut": [],
+      "choix": [
+        {
+          "valeur": "technologie",
+          "libelle": "Technologie et IA"
+        },
+        {
+          "valeur": "energie",
+          "libelle": "Énergie et climat"
+        },
+        {
+          "valeur": "immobilier",
+          "libelle": "Immobilier et crédit"
+        },
+        {
+          "valeur": "epargne",
+          "libelle": "Épargne et impôts"
+        },
+        {
+          "valeur": "crypto",
+          "libelle": "Cryptoactifs"
+        },
+        {
+          "valeur": "international",
+          "libelle": "International"
+        }
+      ],
+      "vide_permis": true
+    },
+    {
+      "id": "actualites.envies",
+      "etape": "actualites",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "texte",
+      "question": "Plus de ceci, moins de cela",
+      "aide": "Avec tes mots, ton IA en tient compte à chaque newsletter. Par exemple : plus de semi-conducteurs, moins de politique américaine.",
+      "defaut": "",
+      "longueur_max": 300,
+      "lignes": 3
+    },
+    {
+      "id": "actualites.sans_abonnement",
+      "etape": "actualites",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Préférer les articles gratuits",
+      "aide": "Quand deux sources disent la même chose, elle prend celle que tu peux ouvrir.",
+      "defaut": true,
+      "avance": true
+    },
+    {
+      "id": "actualites.sources_aimees",
+      "etape": "actualites",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "texte",
+      "question": "Tes sources préférées",
+      "aide": "Séparées par des virgules. Par exemple : Les Échos, Reuters.",
+      "defaut": "",
+      "avance": true,
+      "longueur_max": 200
+    },
+    {
+      "id": "actualites.sources_evitees",
+      "etape": "actualites",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "texte",
+      "question": "Des sources à éviter",
+      "aide": "Séparées par des virgules. Elles n'apparaîtront jamais.",
+      "defaut": "",
+      "avance": true,
+      "longueur_max": 200
+    },
+    {
+      "id": "rubriques.pea_en_tete",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Ton PEA avant l'actualité",
+      "aide": "Coupé, les actualités passent devant.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.indices",
+      "etape": "rubriques",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Les indices",
+      "aide": "CAC 40, Euro Stoxx 50, DAX, S&P 500, Nasdaq-100.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.economie",
+      "etape": "rubriques",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "L'économie générale",
+      "aide": "BCE, inflation, emploi, croissance.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.agenda",
+      "etape": "rubriques",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "L'agenda du jour",
+      "aide": "Banques centrales, jours de fermeture, résultats d'entreprises, statistiques attendues.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.mini_lecon",
+      "etape": "rubriques",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "La mini-leçon",
+      "aide": "Une notion par jour, tirée de l'actualité quand elle s'y prête.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.point_du_mois",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Le point du mois",
+      "aide": "En tête du premier mail du mois : progression, dividendes, répartition, frais des fonds. En janvier, toute l'année.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.astuces",
+      "etape": "rubriques",
+      "branche": "tous",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Une astuce par semaine",
+      "aide": "Une phrase sur une option que tu n'utilises pas encore. Il y en a une douzaine, puis plus rien.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.montants",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Les montants en euros",
+      "aide": "Coupé, elle ne montre que des pourcentages. Pratique si tu la lis dans le train.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.repartition",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "La répartition de ton PEA",
+      "aide": "Le poids de chaque ligne.",
+      "defaut": true
+    },
+    {
+      "id": "rubriques.evolution",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "L'évolution depuis ta dernière mise à jour",
+      "defaut": true,
+      "avance": true
+    },
+    {
+      "id": "rubriques.graphique",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Le graphique de ton PEA",
+      "aide": "Sa progression, sans compter tes versements. Il se remplit au fil des newsletters.",
+      "defaut": true
+    },
+    {
+      "id": "pea.comparaison",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Comparé à quoi ?",
+      "defaut": "aucun",
+      "choix": [
+        {
+          "valeur": "aucun",
+          "libelle": "Rien"
+        },
+        {
+          "valeur": "cac40",
+          "libelle": "CAC 40",
+          "resume": "Hors dividendes."
+        },
+        {
+          "valeur": "stoxx50",
+          "libelle": "Euro Stoxx 50",
+          "resume": "Hors dividendes."
+        },
+        {
+          "valeur": "sp500",
+          "libelle": "S&P 500",
+          "resume": "En dollars et hors dividendes."
+        },
+        {
+          "valeur": "monde",
+          "libelle": "Actions du monde",
+          "resume": "Un ETF MSCI World, en euros et dividendes compris."
+        }
+      ],
+      "visible_si": {
+        "id": "rubriques.graphique",
+        "valeur": true
+      }
+    },
+    {
+      "id": "rubriques.calendrier",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Le calendrier de tes lignes",
+      "aide": "Résultats et dividendes à venir, avec leur source. Ton IA le vérifie une fois par mois.",
+      "defaut": true
+    },
+    {
+      "id": "pea.calendrier_types",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix_multiple",
+      "question": "Quels rendez-vous ?",
+      "defaut": [
+        "resultats",
+        "dividendes",
+        "operations"
+      ],
+      "choix": [
+        {
+          "valeur": "resultats",
+          "libelle": "Résultats"
+        },
+        {
+          "valeur": "dividendes",
+          "libelle": "Dividendes"
+        },
+        {
+          "valeur": "assemblees",
+          "libelle": "Assemblées générales"
+        },
+        {
+          "valeur": "operations",
+          "libelle": "Opérations",
+          "resume": "Augmentation de capital, offre d'achat, dividende en actions : ce qui demande parfois une réponse."
+        }
+      ],
+      "visible_si": {
+        "id": "rubriques.calendrier",
+        "valeur": true
+      }
+    },
+    {
+      "id": "pea.calendrier_avance",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "choix",
+      "question": "Combien de temps à l'avance ?",
+      "defaut": 14,
+      "choix": [
+        {
+          "valeur": 7,
+          "libelle": "Une semaine"
+        },
+        {
+          "valeur": 14,
+          "libelle": "Deux semaines"
+        },
+        {
+          "valeur": 30,
+          "libelle": "Un mois"
+        }
+      ],
+      "visible_si": {
+        "id": "rubriques.calendrier",
+        "valeur": true
+      },
+      "avance": true
+    },
+    {
+      "id": "rubriques.plafond",
+      "etape": "rubriques",
+      "branche": "avec_pea",
+      "moment": "plus_tard",
+      "type": "oui_non",
+      "question": "Le suivi du plafond de versements",
+      "defaut": false
+    }
+  ]
+}

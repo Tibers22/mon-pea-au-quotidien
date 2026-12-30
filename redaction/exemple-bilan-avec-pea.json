@@ -1,0 +1,82 @@
+{
+  "exemple": "Entreprises, chiffres et liens inventés. Le bilan de la semaine : ce qui a compté, puis la semaine suivante.",
+  "date": "2026-12-26",
+  "resume_objet": "Valmont Énergie porte la semaine, le luxe la freine",
+  "introduction": "Semaine calme en apparence, mais deux de tes lignes sont parties dans des sens opposés.",
+  "essentiel": [
+    "Ton PEA avance un peu plus vite que le CAC 40, surtout grâce à Valmont Énergie.",
+    "La banque centrale n'a pas touché à ses taux. C'était attendu, et les marchés sont vite passés à autre chose.",
+    "Le luxe reste le point faible : Orphée Luxe recule pour la troisième semaine de suite."
+  ],
+  "actualites": [
+    {
+      "rubrique": "Énergie",
+      "titre": "Valmont Énergie garde presque toute sa hausse",
+      "fait": "Le groupe attend désormais 1,4 milliard d'euros de bénéfice cette année, contre 1,25 milliard auparavant. L'action a bondi le jour de l'annonce et n'a presque rien reperdu ensuite.",
+      "lecture": "Quand un titre garde ce qu'il a gagné, c'est souvent que les analystes ont revu leurs prévisions, et pas seulement leur humeur. La météo reste l'inconnue des prochains trimestres.",
+      "pour_ton_pea": "La ligne pèse maintenant 24 % de ton PEA, contre 23 % une semaine plus tôt.",
+      "valeurs": [
+        "EPA:VALMT"
+      ],
+      "source_nom": "Communiqué de Valmont Énergie",
+      "source_url": "https://example.com/valmont-energie-prevision",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Économie",
+      "titre": "Des taux inchangés, et une banque centrale qui veut attendre",
+      "fait": "Le taux directeur reste à 2 %. La prochaine décision est prévue dans six semaines, après deux nouveaux chiffres d'inflation.",
+      "lecture": "D'ici là, chaque statistique sur les prix peut faire bouger les actions des banques et de l'immobilier, les plus sensibles aux taux.",
+      "source_nom": "Le Journal des Taux",
+      "source_url": "https://example.com/banque-centrale-taux",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Luxe",
+      "titre": "Orphée Luxe paie deux trimestres de baisse en Asie",
+      "fait": "Les ventes y reculent de 6 % sur le trimestre, après une baisse de 4 % sur le précédent. L'Europe progresse de 2 %, ce qui ne suffit pas à compenser.",
+      "lecture": "Le marché ne discute plus d'un accident, il s'habitue à une croissance plus faible. Les résultats complets diront si la direction garde ses objectifs annuels.",
+      "source_nom": "La Gazette du Luxe",
+      "source_url": "https://example.com/orphee-luxe-asie",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "International",
+      "titre": "Wall Street finit la semaine en hausse, avec peu d'échanges",
+      "fait": "Les valeurs technologiques mènent, dans des volumes nettement plus faibles que d'habitude.",
+      "lecture": "Une hausse dans un marché peu actif se confirme ou s'efface quand les investisseurs reviennent. La semaine prochaine donnera une meilleure idée.",
+      "pour_ton_pea": "Ton ETF Monde contient environ deux tiers d'actions américaines : il suit ce mouvement.",
+      "source_nom": "L'Écho des Marchés",
+      "source_url": "https://example.com/wall-street-semaine",
+      "date": "2026-12-24",
+      "certitude": "confirmé"
+    }
+  ],
+  "a_surveiller": [
+    "Les résultats complets d'Orphée Luxe : la direction dira si elle garde ses objectifs."
+  ],
+  "agenda": [
+    {
+      "quand": "mardi 29",
+      "quoi": "Résultats complets d'Orphée Luxe, avant l'ouverture.",
+      "source_url": "https://example.com/agenda-orphee"
+    },
+    {
+      "quand": "mercredi 30",
+      "quoi": "Inflation en zone euro, première estimation du mois.",
+      "source_url": "https://example.com/agenda-inflation"
+    },
+    {
+      "quand": "jeudi 31",
+      "quoi": "Inscriptions au chômage aux États-Unis.",
+      "source_url": "https://example.com/agenda-chomage"
+    }
+  ],
+  "mini_lecon": {
+    "titre": "Pourquoi comparer son PEA à un indice ?",
+    "texte": "Un PEA qui gagne 5 % quand le marché gagne 12 % a pris du retard, même s'il monte. Un PEA qui perd 3 % quand le marché perd 10 % a bien résisté. Pour que la comparaison soit juste, il faut mettre de côté les versements : l'argent ajouté n'est pas une performance."
+  }
+}

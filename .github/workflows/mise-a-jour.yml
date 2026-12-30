@@ -1,0 +1,55 @@
+# Mode GitHub. Remplace le programme par sa dernière version, sans toucher à tes données ni à ton heure d'envoi.
+name: Installer la nouvelle version
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # pour enregistrer le nouveau programme
+
+concurrency:
+  group: newsletter
+
+jobs:
+  installer:
+    if: vars.NEWSLETTER_ACTIVE == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Vérifier que ce dépôt est privé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "true" ]; then
+            echo "::error::Ce dépôt est public : tout le monde verrait ton portefeuille. Passe-le en privé (Settings, Danger Zone)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: "requirements*.txt"
+
+      - name: Installer les bibliothèques
+        run: pip install --quiet -r requirements.txt
+
+      - name: Télécharger la dernière version
+        run: git clone --quiet --depth 1 https://github.com/Tibers22/mon-pea-au-quotidien "$RUNNER_TEMP/nouvelle"
+
+      - name: Remplacer le programme
+        shell: bash
+        run: python newsletter.py mettre-a-jour "$RUNNER_TEMP/nouvelle" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Enregistrer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          if ! git diff --cached --quiet; then
+            git commit --quiet -m "Nouvelle version du programme"
+            git pull --quiet --rebase
+            git push --quiet
+          fi

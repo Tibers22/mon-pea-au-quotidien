@@ -1,0 +1,404 @@
+{
+  "a_propos": "Liste d'aide à la saisie : elle remplit le code ISIN et le code de cotation quand on tape un nom. Elle ne recommande rien et n'est pas complète. Actions : composition du CAC 40 au 30/09/2026 (Euronext, via toutsurmesfinances.com). ETF : codes relevés le 23/12/2026 sur toutsurmesfinances.com, avenuedesinvestisseurs.fr et finance-heros.fr. « capitalisant » : cet ETF replace lui-même ses dividendes, il n'a donc aucun rendez-vous à annoncer. « zone » : le pays du siège pour une action (« Europe » hors de France), celle de l'indice suivi pour un ETF.",
+  "valeurs": [
+    {
+      "nom": "Schneider Electric",
+      "isin": "FR0000121972",
+      "type": "action",
+      "code": "EPA:SU",
+      "zone": "France",
+      "secteur": "Industrie"
+    },
+    {
+      "nom": "TotalEnergies",
+      "isin": "FR0000120271",
+      "type": "action",
+      "code": "EPA:TTE",
+      "zone": "France",
+      "secteur": "Énergie et eau"
+    },
+    {
+      "nom": "Airbus",
+      "isin": "NL0000235190",
+      "type": "action",
+      "code": "EPA:AIR",
+      "zone": "Europe",
+      "secteur": "Industrie"
+    },
+    {
+      "nom": "Air Liquide",
+      "isin": "FR0000120073",
+      "type": "action",
+      "code": "EPA:AI",
+      "zone": "France",
+      "secteur": "Matériaux"
+    },
+    {
+      "nom": "Safran",
+      "isin": "FR0000073272",
+      "type": "action",
+      "code": "EPA:SAF",
+      "zone": "France",
+      "secteur": "Industrie"
+    },
+    {
+      "nom": "BNP Paribas",
+      "isin": "FR0000131104",
+      "type": "action",
+      "code": "EPA:BNP",
+      "zone": "France",
+      "secteur": "Finance"
+    },
+    {
+      "nom": "LVMH",
+      "isin": "FR0000121014",
+      "type": "action",
+      "code": "EPA:MC",
+      "zone": "France",
+      "secteur": "Luxe et beauté"
+    },
+    {
+      "nom": "L'Oréal",
+      "isin": "FR0000120321",
+      "type": "action",
+      "code": "EPA:OR",
+      "zone": "France",
+      "secteur": "Luxe et beauté"
+    },
+    {
+      "nom": "Sanofi",
+      "isin": "FR0000120578",
+      "type": "action",
+      "code": "EPA:SAN",
+      "zone": "France",
+      "secteur": "Santé"
+    },
+    {
+      "nom": "AXA",
+      "isin": "FR0000120628",
+      "type": "action",
+      "code": "EPA:CS",
+      "zone": "France",
+      "secteur": "Finance"
+    },
+    {
+      "nom": "Vinci",
+      "isin": "FR0000125486",
+      "type": "action",
+      "code": "EPA:DG",
+      "zone": "France",
+      "secteur": "Construction et immobilier"
+    },
+    {
+      "nom": "EssilorLuxottica",
+      "isin": "FR0000121667",
+      "type": "action",
+      "code": "EPA:EL",
+      "zone": "France",
+      "secteur": "Santé"
+    },
+    {
+      "nom": "Société Générale",
+      "isin": "FR0000130809",
+      "type": "action",
+      "code": "EPA:GLE",
+      "zone": "France",
+      "secteur": "Finance"
+    },
+    {
+      "nom": "Engie",
+      "isin": "FR0010208488",
+      "type": "action",
+      "code": "EPA:ENGI",
+      "zone": "France",
+      "secteur": "Énergie et eau"
+    },
+    {
+      "nom": "Hermès",
+      "isin": "FR0000052292",
+      "type": "action",
+      "code": "EPA:RMS",
+      "zone": "France",
+      "secteur": "Luxe et beauté"
+    },
+    {
+      "nom": "Danone",
+      "isin": "FR0000120644",
+      "type": "action",
+      "code": "EPA:BN",
+      "zone": "France",
+      "secteur": "Alimentation et distribution"
+    },
+    {
+      "nom": "Legrand",
+      "isin": "FR0010307819",
+      "type": "action",
+      "code": "EPA:LR",
+      "zone": "France",
+      "secteur": "Industrie"
+    },
+    {
+      "nom": "Saint-Gobain",
+      "isin": "FR0000125007",
+      "type": "action",
+      "code": "EPA:SGO",
+      "zone": "France",
+      "secteur": "Construction et immobilier"
+    },
+    {
+      "nom": "STMicroelectronics",
+      "isin": "NL0000226223",
+      "type": "action",
+      "code": "EPA:STMPA",
+      "zone": "Europe",
+      "secteur": "Technologie"
+    },
+    {
+      "nom": "Orange",
+      "isin": "FR0000133308",
+      "type": "action",
+      "code": "EPA:ORA",
+      "zone": "France",
+      "secteur": "Télécoms et médias"
+    },
+    {
+      "nom": "ArcelorMittal",
+      "isin": "LU1598757687",
+      "type": "action",
+      "code": "EPA:MT",
+      "zone": "Europe",
+      "secteur": "Matériaux"
+    },
+    {
+      "nom": "Michelin",
+      "isin": "FR001400AJ45",
+      "type": "action",
+      "code": "EPA:ML",
+      "zone": "France",
+      "secteur": "Automobile"
+    },
+    {
+      "nom": "Publicis",
+      "isin": "FR0000130577",
+      "type": "action",
+      "code": "EPA:PUB",
+      "zone": "France",
+      "secteur": "Télécoms et médias"
+    },
+    {
+      "nom": "Thales",
+      "isin": "FR0000121329",
+      "type": "action",
+      "code": "EPA:HO",
+      "zone": "France",
+      "secteur": "Industrie"
+    },
+    {
+      "nom": "Veolia",
+      "isin": "FR0000124141",
+      "type": "action",
+      "code": "EPA:VIE",
+      "zone": "France",
+      "secteur": "Énergie et eau"
+    },
+    {
+      "nom": "Kering",
+      "isin": "FR0000121485",
+      "type": "action",
+      "code": "EPA:KER",
+      "zone": "France",
+      "secteur": "Luxe et beauté"
+    },
+    {
+      "nom": "Capgemini",
+      "isin": "FR0000125338",
+      "type": "action",
+      "code": "EPA:CAP",
+      "zone": "France",
+      "secteur": "Technologie"
+    },
+    {
+      "nom": "Crédit Agricole",
+      "isin": "FR0000045072",
+      "type": "action",
+      "code": "EPA:ACA",
+      "zone": "France",
+      "secteur": "Finance"
+    },
+    {
+      "nom": "Dassault Systèmes",
+      "isin": "FR0014003TT8",
+      "type": "action",
+      "code": "EPA:DSY",
+      "zone": "France",
+      "secteur": "Technologie"
+    },
+    {
+      "nom": "Pernod Ricard",
+      "isin": "FR0000120693",
+      "type": "action",
+      "code": "EPA:RI",
+      "zone": "France",
+      "secteur": "Alimentation et distribution"
+    },
+    {
+      "nom": "Euronext",
+      "isin": "NL0006294274",
+      "type": "action",
+      "code": "EPA:ENX",
+      "zone": "Europe",
+      "secteur": "Finance"
+    },
+    {
+      "nom": "Carrefour",
+      "isin": "FR0000120172",
+      "type": "action",
+      "code": "EPA:CA",
+      "zone": "France",
+      "secteur": "Alimentation et distribution"
+    },
+    {
+      "nom": "Unibail-Rodamco-Westfield",
+      "isin": "FR0013326246",
+      "type": "action",
+      "code": "EPA:URW",
+      "zone": "France",
+      "secteur": "Construction et immobilier"
+    },
+    {
+      "nom": "Bureau Veritas",
+      "isin": "FR0006174348",
+      "type": "action",
+      "code": "EPA:BVI",
+      "zone": "France",
+      "secteur": "Industrie"
+    },
+    {
+      "nom": "Bouygues",
+      "isin": "FR0000120503",
+      "type": "action",
+      "code": "EPA:EN",
+      "zone": "France",
+      "secteur": "Construction et immobilier"
+    },
+    {
+      "nom": "Eurofins Scientific",
+      "isin": "FR0014000MR3",
+      "type": "action",
+      "code": "EPA:ERF",
+      "zone": "Europe",
+      "secteur": "Santé"
+    },
+    {
+      "nom": "Stellantis",
+      "isin": "NL00150001Q9",
+      "type": "action",
+      "code": "EPA:STLAP",
+      "zone": "Europe",
+      "secteur": "Automobile"
+    },
+    {
+      "nom": "Accor",
+      "isin": "FR0000120404",
+      "type": "action",
+      "code": "EPA:AC",
+      "zone": "France",
+      "secteur": "Tourisme et loisirs"
+    },
+    {
+      "nom": "Eiffage",
+      "isin": "FR0000130452",
+      "type": "action",
+      "code": "EPA:FGR",
+      "zone": "France",
+      "secteur": "Construction et immobilier"
+    },
+    {
+      "nom": "Renault",
+      "isin": "FR0000131906",
+      "type": "action",
+      "code": "EPA:RNO",
+      "zone": "France",
+      "secteur": "Automobile"
+    },
+    {
+      "nom": "Amundi MSCI World Swap",
+      "isin": "LU1681043599",
+      "type": "ETF",
+      "code": "EPA:CW8",
+      "capitalisant": true,
+      "zone": "Monde"
+    },
+    {
+      "nom": "iShares MSCI World Swap PEA",
+      "isin": "IE0002XZSHO1",
+      "type": "ETF",
+      "code": "EPA:WPEA",
+      "capitalisant": true,
+      "zone": "Monde"
+    },
+    {
+      "nom": "Amundi PEA Monde (MSCI World)",
+      "isin": "FR001400U5Q4",
+      "type": "ETF",
+      "code": "EPA:DCAM",
+      "capitalisant": true,
+      "zone": "Monde"
+    },
+    {
+      "nom": "BNP Paribas Easy S&P 500",
+      "isin": "FR0011550185",
+      "type": "ETF",
+      "code": "EPA:ESE",
+      "capitalisant": true,
+      "zone": "États-Unis"
+    },
+    {
+      "nom": "Amundi PEA S&P 500",
+      "isin": "FR0011871128",
+      "type": "ETF",
+      "code": "EPA:PSP5",
+      "capitalisant": true,
+      "zone": "États-Unis"
+    },
+    {
+      "nom": "Amundi PEA Nasdaq-100",
+      "isin": "FR0011871110",
+      "type": "ETF",
+      "code": "EPA:PUST",
+      "capitalisant": true,
+      "zone": "États-Unis"
+    },
+    {
+      "nom": "Amundi PEA Emergent (MSCI Emerging)",
+      "isin": "FR0013412020",
+      "type": "ETF",
+      "code": "EPA:PAEEM",
+      "capitalisant": true,
+      "zone": "Pays émergents"
+    },
+    {
+      "nom": "BNP Paribas Easy Stoxx Europe 600",
+      "isin": "FR0011550193",
+      "type": "ETF",
+      "code": "EPA:ETZ",
+      "capitalisant": true,
+      "zone": "Europe"
+    },
+    {
+      "nom": "Amundi Russell 2000",
+      "isin": "LU1681038672",
+      "type": "ETF",
+      "code": "EPA:RS2K",
+      "capitalisant": true,
+      "zone": "États-Unis"
+    },
+    {
+      "nom": "Amundi CAC 40 (distribuant)",
+      "isin": "FR0007052782",
+      "type": "ETF",
+      "code": "EPA:CAC",
+      "zone": "France"
+    }
+  ]
+}

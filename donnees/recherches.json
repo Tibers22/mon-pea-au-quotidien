@@ -1,0 +1,22 @@
+{
+  "a_propos": "Mode GitHub (sans IA) : ce que le script cherche dans Google Actualités pour chaque sujet. Il ne garde que le titre, la source et le lien.",
+  "avec_pea": [
+    { "sujet": "Marchés", "recherche": "CAC 40 Bourse de Paris", "nombre": 3 },
+    { "sujet": "Économie", "recherche": "BCE taux OR inflation zone euro OR Insee", "nombre": 3 }
+  ],
+  "domaines": {
+    "general": [
+      { "sujet": "Économie", "recherche": "économie France", "nombre": 3 },
+      { "sujet": "Marchés", "recherche": "Bourse de Paris CAC 40", "nombre": 2 },
+      { "sujet": "Épargne", "recherche": "épargne livret A OR assurance vie", "nombre": 2 }
+    ],
+    "economie": [{ "sujet": "Économie", "recherche": "BCE taux OR inflation zone euro OR Insee", "nombre": 5 }],
+    "bourse": [{ "sujet": "Bourse", "recherche": "Bourse de Paris CAC 40 résultats", "nombre": 5 }],
+    "technologie": [{ "sujet": "Technologie", "recherche": "intelligence artificielle entreprise OR semi-conducteurs", "nombre": 5 }],
+    "energie": [{ "sujet": "Énergie", "recherche": "prix électricité OR pétrole OR gaz marché", "nombre": 5 }],
+    "immobilier": [{ "sujet": "Immobilier", "recherche": "taux crédit immobilier OR prix immobilier", "nombre": 5 }],
+    "epargne": [{ "sujet": "Épargne", "recherche": "épargne livret A OR assurance vie OR impôts placements", "nombre": 5 }],
+    "crypto": [{ "sujet": "Cryptoactifs", "recherche": "bitcoin OR ethereum régulation", "nombre": 5 }],
+    "international": [{ "sujet": "International", "recherche": "Wall Street OR Fed OR économie Chine", "nombre": 5 }]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "maintenant": "2026-12-28T13:10:00Z",
+  "appels": ["activer", "activer", "verifierLesCours", "verifierLesCours"],
+  "cours": [
+    ["Feuille de cours"],
+    ["note"],
+    ["Nom", "Code", "Groupe", "Cours", "Clôture veille", "Variation", "Heure du cours", "Devise"],
+    ["CAC 40", "INDEXEURO:PX1", "indice", 7000, 8300, "", "@2026-12-28 14:05", ""],
+    ["TotalEnergies", "EPA:TTE", "portefeuille", 73.1, 78.83, "", "@2026-12-28 13:55", "EUR"],
+    ["Airbus", "EPA:AIR", "suivi", 220, 207, "", "@2026-12-28 13:55", "EUR"],
+    ["Vieille", "EPA:OLD", "portefeuille", 50, 60, "", "@2026-12-23 17:35", "EUR"],
+    ["Division", "EPA:DIV", "portefeuille", 10, 100, "", "@2026-12-28 13:55", "EUR"],
+    ["Actions du monde", "EPA:CW8", "comparaison", 6, 7, "", "@2026-12-28 13:55", "EUR"],
+    ["Cassée", "EPA:XXX", "portefeuille", "n/d", "n/d", "", "n/d", ""],
+    ["", "", "", "", "", "", "", ""]
+  ],
+  "alertes": [
+    ["Alertes en cours de séance"],
+    ["note"],
+    ["Réglage", "Valeur", "", "Date", "Heure", "Nom", "Code", "Variation (%)", "Cours"],
+    ["Alertes actives", "oui"],
+    ["Seuil (%)", 5],
+    ["Mouvements surveillés", "baisses"],
+    ["Alerte sur les indices", "non"],
+    ["Vérifications par séance", 3],
+    ["En pause, reprise le", ""],
+    ["Adresse mail", "camille@example.com"],
+    ["Tableau de bord", "https://claude.ai/x"],
+    ["Couleur", "#1D4D3A"]
+  ]
+}

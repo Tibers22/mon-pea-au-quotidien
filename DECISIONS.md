@@ -1,0 +1,145 @@
+# Les choix du projet
+
+Ce qui a été tranché, et pourquoi. Les limites et tarifs ont été vérifiés entre le 23 et le 30 décembre 2026 : ils peuvent changer.
+
+## Les cours : Google Finance, par une feuille Google Sheets
+
+Il fallait une source gratuite, sans compte développeur, qui connaisse les valeurs d'un PEA. [GOOGLEFINANCE](https://support.google.com/docs/answer/3093281) a répondu pour les 40 valeurs du CAC 40, 10 ETF courants des PEA et 5 indices, avec le bon nom à chaque fois. Le différé peut atteindre vingt minutes.
+
+Hors de Paris, un essai du 24 décembre a donné les cours d'Amsterdam, Bruxelles, Lisbonne, Francfort, Milan, Madrid, Vienne, Helsinki, Stockholm, Copenhague, Varsovie et Reykjavik. Rien ne vient d'Oslo, de Prague, de Budapest, de Dublin ni d'Athènes : il faut alors passer par la cotation de Francfort.
+
+La solution de secours est [yfinance](https://github.com/ranaroussi/yfinance), pour ceux qui n'ont pas de compte Google. Elle lit Yahoo Finance sans accès officiel, pour un usage personnel, et peut s'arrêter du jour au lendemain. Elle n'a pas été essayée en conditions réelles.
+
+Un cours sans date, trop ancien ou qui bouge de plus de 30 % est marqué comme douteux. Il n'entre pas dans les totaux et ne déclenche pas d'alerte.
+
+## Lire un portefeuille : l'IA recopie, le programme vérifie
+
+Une IA lit bien une capture d'écran, mais elle peut prendre un 1 pour un 7, et elle ne sait pas qu'il manque la troisième capture. Elle a donc interdiction de calculer ou de compléter : elle recopie ce qu'elle voit, avec ses doutes. Le programme recoupe ensuite. Quantité × cours doit donner la valeur affichée, et la somme des lignes le total. Un chiffre qui ne colle pas devient une question, sauf quand trois autres chiffres désignent la même erreur : il est alors corrigé, et c'est dit.
+
+Essai du 24 décembre 2026 : Claude a relu cinq écrans inventés, dont une photo de travers et une liste avec une notification par-dessus. Quarante lignes, aucun chiffre faux, et le nom caché par la notification a été demandé au lieu d'être deviné. Ce ne sont pas les vrais écrans des courtiers : c'est le prochain essai à faire.
+
+Un suivi faux est pire que pas de suivi. En dessous de la moitié du PEA, le programme propose de faire comme si la personne n'en avait pas. Entre les deux, il suit ce qui est connu et le rappelle dans chaque newsletter. La personne a le dernier mot, et les six dernières versions sont gardées.
+
+## Un achat en une phrase : l'IA comprend, le programme calcule
+
+« Acheté 5 Air Liquide à 172 € ». L'IA traduit la phrase, et le programme fait le reste : prix d'achat moyen, espèces, plus-value d'une vente, plafond des versements. Il refuse de vendre plus de titres qu'il n'y en a. Il demande avant d'écrire quand le prix s'écarte de plus de 30 % du dernier cours, quand il ressemble au total de la ligne, ou quand la même phrase arrive deux fois. Revenir à une version précédente annule l'opération et ce qu'elle avait changé.
+
+## Tout le PEA doit compter
+
+Un fonds de banque n'a pas de cours en Bourse. Le laisser de côté faussait le total et le poids de toutes les autres lignes. Il compte donc à son dernier prix connu, celui du relevé ou celui que l'IA trouve sur le site de la société de gestion, et le mail en donne la date. Une action en devise est convertie au taux du jour.
+
+Un cours divisé par un nombre rond d'un jour à l'autre ressemble à une chute de 50 %. C'est presque toujours une division du titre. La ligne est mise de côté le temps de vérifier : une fausse chute fait plus de dégâts qu'une ligne absente un jour ou deux.
+
+## « À noter » : le jour où ça compte
+
+Chaque option de plus aurait allongé la newsletter. Celles-ci se taisent presque toujours : une date limite, un prix surveillé, une baisse lente, un poids qui dérive ou les cinq ans du plan apparaissent le jour venu, une fois, et cinq au plus à la fois.
+
+Les dates limites sont là à cause d'un cas raconté par le médiateur de l'AMF : des droits de souscription laissés sans réponse [ont disparu du PEA sans rien rapporter](https://www.amf-france.org/fr/le-mediateur-de-lamf/journal-de-bord-du-mediateur/dossiers-du-mois/propos-de-la-disparition-dune-ligne-de-valeur-dans-un-pea-comment-mieux-comprendre-le-fonctionnement). Une banque peut aussi [demander la réponse avant la date officielle](https://www.amf-france.org/fr/le-mediateur/journal-de-bord-du-mediateur/dossiers-du-mois/droit-preferentiel-de-souscription-bien-informer-les-investisseurs-meme-non-actionnaires). Le mail le rappelle à chaque fois.
+
+Les prix à surveiller, les poids visés et la règle des mauvais jours viennent de la personne. Le programme n'en propose jamais : ce serait un conseil.
+
+## Écouter
+
+La voix est celle du navigateur. Fabriquer un fichier audio aurait demandé un service de plus, une clé et des crédits. En échange, il faut toucher un bouton : un navigateur ne parle pas sans un geste de la personne.
+
+## Claude et ChatGPT : deux chemins, un seul programme
+
+Le programme ne connaît aucune IA. Il lit et écrit des fichiers, et chaque assistant les garde à sa façon : une base privée pour Claude, un fichier unique dans la bibliothèque pour ChatGPT. Passer de l'un à l'autre, c'est déplacer ce fichier.
+
+Pour ChatGPT, ce qui a compté :
+- Il faut Work, donc un abonnement Plus : c'est là que le code [accède à Internet et peut cloner un dépôt](https://simonwillison.net/2026/Aug/30/understanding-chatgpt-work/).
+- Une tâche planifiée créée dans un projet [n'a pas accès aux fichiers](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), et une action comme l'envoi d'un mail peut la mettre en attente d'un accord.
+- Les [compétences](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) ne sont pas ouvertes aux comptes Plus, d'où le projet « Mon PEA au quotidien » proposé à la place.
+- Une page reliée aux données demanderait un « Site » ChatGPT, une autre page à écrire et à entretenir. Laissé de côté tant que ce chemin n'a pas été éprouvé.
+
+Les liens « Ouvrir dans Claude », « Ouvrir dans ChatGPT » et, dans la newsletter, « En parler avec Claude » remplissent la conversation sans l'envoyer. Ce comportement [a été observé](https://dev.to/davidgomezdev/how-to-open-chatgpt-claude-gemini-perplexity-and-mistral-with-a-prompt-from-a-link-tested-5db), il n'est pas garanti par les deux éditeurs : la phrase à copier reste donc à côté.
+
+## « Rien n'a changé », en un bouton
+
+Le lien du mail contient la date de la newsletter. Rouvrir un vieux message ne peut donc pas confirmer une date plus récente. Sans tableau de bord, le bouton prépare un mail que la personne s'envoie. La tâche du matin ne lit que ses messages **envoyés** : quelqu'un qui imiterait son adresse n'y apparaît pas. Et un message ne peut demander que cinq choses : confirmer, raconter une opération, mettre à jour le PEA, changer un réglage qui existe, dire ce qu'elle veut en plus ou en moins.
+
+## Le portefeuille : chez la personne, jamais chez nous
+
+Avec Claude, il est dans la base privée du tableau de bord, lisible par son propriétaire seulement. Avec ChatGPT, il est dans sa bibliothèque de fichiers. Avec GitHub, il est dans une copie privée du projet, et le programme refuse de démarrer si elle est publique. Un fichier dans la feuille de cours aurait été plus simple, mais il aurait fallu y mettre les quantités.
+
+## Qui réveille quoi
+
+- **La newsletter** : une tâche planifiée de l'IA, seule capable de choisir et d'expliquer l'actualité.
+- **Les alertes** : un script Google ou GitHub. Comparer deux nombres ne demande pas d'IA, donc pas de crédit.
+- **Sans IA** : GitHub Actions. L'horaire suit l'heure de Paris, mais [GitHub peut le retarder](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Les tâches s'arrêtent après 60 jours sans activité dans un dépôt public. Dans la copie privée, la règle ne s'applique pas.
+
+L'IA n'écrit que du texte, dans un fichier. Le programme fait les chiffres, les contrôles et la mise en page. C'est moins de crédits, un mail identique d'un jour à l'autre, et aucun chiffre du portefeuille recopié par une IA.
+
+## L'envoi : Gmail avec une IA, trois modes sans
+
+Avec Claude ou ChatGPT, la newsletter part du Gmail relié à l'assistant. Une tâche planifiée de Claude n'a pas accès aux sites de Resend et de Brevo : la demande est bloquée avant de partir (essai du 28 décembre 2026). La page ne les propose donc pas, au lieu d'offrir un choix qui ne marcherait pas.
+
+Sans IA, avec GitHub :
+
+- **Sa messagerie** avec un mot de passe d'application, pour Gmail, Yahoo et iCloud.
+- **Resend** pour quelqu'un qui n'a pas de nom de domaine : l'adresse d'essai `onboarding@resend.dev` écrit à l'adresse du compte, et à elle seule. C'est exactement ce qu'il faut ici.
+- **Brevo** pour quelqu'un qui a son domaine. Sans domaine, Brevo prévient que les expéditeurs Gmail, Yahoo ou Outlook risquent le rejet ou les spams.
+
+## La page commande la tâche planifiée
+
+Une tâche qui tourne seule ne peut pas changer son propre horaire : Claude le refuse, puisque personne n'est là pour dire oui. C'est donc la page qui le fait, au moment où la personne choisit une autre heure. Même chose pour l'arrêter, la reprendre ou en demander une tout de suite. Si Claude refuse, la page dit pourquoi et garde un bouton pour réessayer, et la newsletter du lendemain le rappelle.
+
+## Une nouvelle version : prévenir, jamais installer en douce
+
+La tâche garde la version installée, et vérifie son empreinte chaque matin avant de s'en servir. Un changement dans ce dépôt ne peut donc rien changer chez quelqu'un sans son accord, même si le compte qui le publie était piraté.
+
+Quand une version sort, la newsletter le dit, avec ce qu'elle change, puis une fois par semaine au plus. La tâche télécharge les fichiers sans les exécuter et les range dans la base de la personne. Un clic sur « Installer » vérifie leurs empreintes, change la consigne de la tâche, range le nouveau programme, puis remplace la page. Si un fichier manque ou s'il est abîmé, rien ne change.
+
+En mode GitHub, la même chose se fait avec une automatisation à lancer à la main. Les automatisations elles-mêmes ne sont jamais remplacées : l'heure choisie s'y trouve, et GitHub interdit à un robot d'y toucher.
+
+## Le plafond des versements
+
+[150 000 € pour un PEA](https://www.service-public.gouv.fr/particuliers/vosdroits/F2385), 225 000 € avec un PEA-PME. Un adulte encore rattaché au foyer fiscal de ses parents est limité à 20 000 € [tant que dure le rattachement](https://bofip.impots.gouv.fr/doctrine/pgp/1552-PGP). Le tableau de bord propose les trois. Le plafond porte sur l'argent versé, pas sur la valeur du PEA.
+
+## Le graphique : une part, pas un montant
+
+Tracer la valeur du PEA serait trompeur : verser 1 000 € ferait monter la courbe. Le programme suit donc une « part », comme un fonds. Elle vaut 100 le premier jour, puis ne bouge qu'avec les cours. Un versement ou un achat ne la change pas. C'est aussi la seule façon honnête de se comparer à un indice.
+
+Trois limites, dites dans le mail ou ici : les dividendes reçus ne comptent pas, les indices sont eux aussi « hors dividendes » (sauf l'ETF Monde, qui les réinvestit), et le graphique commence à la troisième newsletter. Google Finance connaît les cours passés, mais ne les laisse pas sortir de la feuille.
+
+Les barres sont des cases de tableau, pas une image : beaucoup de messageries bloquent les images. Le chiffre exact est toujours écrit à côté. Si le mail dépasse 63 Ko, le graphique se simplifie tout seul, puis l'écriture de la page se resserre, parce que certaines IA ne savent pas envoyer une page plus lourde sans la recopier, et que Gmail coupe les mails à 102 Ko. Aucune information ne disparaît.
+
+## Le calendrier des lignes : une date, une source
+
+Aucune base gratuite et fiable ne donne les résultats et les dividendes à venir. L'IA les cherche donc elle-même, sur le site des entreprises d'abord. Le programme refuse une date sans lien. Quatre valeurs par jour au plus, revues chaque mois : le coût en crédits reste faible et le premier jour n'est pas plus long que les autres. Une fois par an, elle relève aussi la zone, le secteur et les frais des fonds, pour le point du mois.
+
+## L'agenda : ce qui est connu d'avance n'est pas à chercher
+
+Les décisions de la [BCE](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) et de la [Fed](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) sont publiées un an ou deux à l'avance. Elles sont dans `donnees/rendez-vous.json`, avec les jours où la Bourse de Paris ferme, calculés par le programme. L'IA ne dépense donc rien pour les trouver, et le mode sans IA les annonce aussi. Le fichier est à revoir chaque année : en novembre 2026, la Fed a [modifié son calendrier de 2027](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm), et sa réunion d'octobre ne donnera pas de décision.
+
+## Le bilan remplace, il ne s'ajoute pas
+
+Le bilan part à la même heure que la newsletter et prend sa place ce jour-là. Deux mails le même matin, c'est un mail de trop. Il compare tes lignes à la dernière séance de la semaine d'avant.
+
+## Vert et rouge, ou bleu et orange
+
+Environ un homme sur douze distingue mal le vert du rouge. Le signe est toujours écrit, et une autre paire de couleurs est proposée. Les deux paires ont été contrôlées sur fond clair et sur fond sombre, avec un contraste d'au moins 4,5 pour le texte.
+
+## Pas de conseil
+
+En France, recommander un placement à une personne en tenant compte de sa situation est un service réglementé. La newsletter décrit donc des faits et leurs effets. Le programme refuse les formules comme « tu devrais vendre » ou « objectif de cours », et chaque mail le rappelle en bas de page.
+
+## Le lecteur Excel du tableau de bord
+
+SheetJS 0.20.3, chargé seulement quand on dépose un fichier Excel. La version 0.18.5, la plus répandue sur les sites de librairies, a deux failles connues. La version corrigée vient d'une [republication automatique](https://github.com/e965/sheetjs-npm-publisher) et le navigateur vérifie son empreinte avant de l'exécuter.
+
+## La licence
+
+MIT : chacun peut utiliser, copier et modifier le code, y compris pour un projet payant, en gardant la mention de la licence.
+
+## Laissé de côté pour l'instant
+
+- **D'autres langues.** Tout est en français, y compris les garde-fous sur les conseils.
+- **Les dividendes reçus dans la performance.** On peut les noter, et le point du mois en donne le total. La courbe ne les compte pas : il suffirait d'en oublier un pour la fausser.
+- **Le calendrier des lignes sans IA.** Un script ne sait pas vérifier une date sur le site d'une entreprise.
+- **La synchronisation avec la banque.** Aucun moyen ouvert ne marche pour tous les courtiers, et il faudrait confier ses codes d'accès. Quelques captures par mois suffisent.
+- **Noter un achat régulier tout seul.** La newsletter le rappelle et prépare le formulaire, mais n'inscrit rien sans la personne : l'ordre n'est peut-être pas passé.
+- **Plusieurs comptes.** Un compte-titres, une assurance-vie ou un deuxième plan ont chacun leurs règles. La newsletter doit tenir en cinq minutes.
+- **Des signaux d'achat, des simulations, une projection à dix ans.** Les premiers seraient des conseils. Les autres donnent une précision que personne n'a.
+- **Les cours en temps réel.** Pour quelqu'un qui investit sur des années, vingt minutes de différé ne changent rien.
+- **Plusieurs destinataires.** Usage individuel seulement : chacun installe la sienne.

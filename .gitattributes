@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Les fichiers d'exemple gardent leur encodage d'origine : c'est ce qu'on teste.
+exemples/* -text
+*.png binary
+*.xlsx binary

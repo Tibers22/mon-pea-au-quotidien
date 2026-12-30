@@ -1,0 +1,35 @@
+name: Quelque chose ne marche pas
+description: Un mail qui n'arrive pas, une erreur, un chiffre faux, une étape d'installation qui coince
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Cette page est publique.** N'écris ni ton adresse mail, ni tes montants, ni le lien de ta page. Cache-les aussi sur une capture d'écran.
+  - type: dropdown
+    id: chemin
+    attributes:
+      label: Avec quoi l'as-tu installé ?
+      options:
+        - Claude
+        - ChatGPT
+        - GitHub, sans IA
+        - Une autre IA
+        - Je n'ai pas réussi à l'installer
+    validations:
+      required: true
+  - type: textarea
+    id: constat
+    attributes:
+      label: Que s'est-il passé ?
+      description: Recopie le message d'erreur s'il y en a un.
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: À quoi t'attendais-tu ?
+  - type: input
+    id: version
+    attributes:
+      label: La version
+      description: Elle est écrite en bas de l'onglet Historique de ta page. Sinon, laisse vide.

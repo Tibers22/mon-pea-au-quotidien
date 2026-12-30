@@ -1,0 +1,53 @@
+{
+  "envoi": {
+    "mode": "mail_perso",
+    "adresse": "camille@example.com",
+    "heure": "07:15",
+    "jours": "semaine"
+  },
+  "apparence": {
+    "style": "lettre",
+    "couleur": "vert_sapin",
+    "mise_en_page": "aeree"
+  },
+  "lecture": {
+    "duree": 5,
+    "niveau": "debutant",
+    "prenom": "Camille"
+  },
+  "pea": {
+    "a_un_pea": true,
+    "mode_saisie": "fichier",
+    "frequence_maj": "mois",
+    "valeurs_suivies": [
+      {
+        "nom": "TotalEnergies",
+        "code": "EPA:TTE"
+      },
+      {
+        "nom": "Airbus",
+        "code": "EPA:AIR"
+      }
+    ],
+    "versements": 9500,
+    "reperes": [
+      {
+        "nom": "TotalEnergies",
+        "code": "EPA:TTE",
+        "pourquoi": "le dividende",
+        "poids": 25,
+        "sous": 45,
+        "au_dessus": null
+      }
+    ]
+  },
+  "alertes": {
+    "actives": true,
+    "moteur": "google",
+    "seuil": 5,
+    "passages": 3
+  },
+  "rubriques": {
+    "plafond": true
+  }
+}

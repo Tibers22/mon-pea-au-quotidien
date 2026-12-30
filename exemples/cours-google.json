@@ -1,0 +1,15 @@
+{
+  "range": "Cours!A4:H14",
+  "values": [
+    ["Nom", "Code", "Groupe", "Cours", "Clôture veille", "Variation", "Heure du cours", "Devise"],
+    ["CAC 40", "INDEXEURO:PX1", "indice", "8 355,68", "8 267,09", "+1,07%", "23/12/2026 18:05", "n/d"],
+    ["Euro Stoxx 50", "INDEXSTOXX:SX5E", "indice", "6 241,50", "6 173,03", "+1,11%", "23/12/2026 18:00", "n/d"],
+    ["DAX", "INDEXDB:DAX", "indice", "26 305,62", "25 939,93", "+1,41%", "23/12/2026 18:00", "n/d"],
+    ["S&P 500", "INDEXSP:.INX", "indice", "7 361,60", "7 318,07", "+0,59%", "23/12/2026 14:04", "n/d"],
+    ["Nasdaq-100", "INDEXNASDAQ:NDX", "indice", "27 763,15", "27 528,26", "+0,85%", "23/12/2026 14:06", "n/d"],
+    ["Amundi MSCI World Swap", "EPA:CW8", "portefeuille", "712,86", "707,43", "+0,77%", "23/12/2026 17:35", "EUR"],
+    ["TotalEnergies", "EPA:TTE", "portefeuille", "79,03", "78,83", "+0,25%", "23/12/2026 17:35", "EUR"],
+    ["Airbus", "EPA:AIR", "suivi", "210,35", "207,40", "+1,42%", "23/12/2026 17:35", "EUR"],
+    ["", "", "", "", "", "", "", ""]
+  ]
+}

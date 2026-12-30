@@ -1,0 +1,74 @@
+{
+  "exemple": "Entreprises, chiffres et liens inventés. Le bilan de la semaine : ce qui a compté, puis la semaine suivante.",
+  "date": "2026-12-26",
+  "resume_objet": "les taux ne bougent pas, l'électricité recule",
+  "introduction": "Une semaine sans surprise pour les taux, et une bonne nouvelle du côté de l'énergie.",
+  "essentiel": [
+    "La banque centrale garde son taux directeur à 2 % et veut attendre deux chiffres d'inflation avant d'y toucher.",
+    "Emprunter pour acheter un logement coûte toujours autour de 3 % sur vingt ans.",
+    "Le prix de gros de l'électricité recule de 12 % sur le mois."
+  ],
+  "actualites": [
+    {
+      "rubrique": "Économie",
+      "titre": "Des taux inchangés, et une banque centrale qui veut attendre",
+      "fait": "Le taux directeur reste à 2 %. La prochaine décision est prévue dans six semaines, après deux nouveaux chiffres d'inflation.",
+      "lecture": "Rien ne change tout de suite pour les crédits ni pour les livrets. Si l'inflation continue de reculer, la question d'une baisse reviendra au printemps.",
+      "source_nom": "Le Journal des Taux",
+      "source_url": "https://example.com/banque-centrale-taux",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Immobilier",
+      "titre": "Le crédit immobilier ne bouge presque plus",
+      "fait": "Le taux moyen sur vingt ans est de 3,05 %, contre 3,08 % le mois dernier.",
+      "lecture": "Quand les taux se stabilisent, c'est le prix du logement et l'apport qui font la différence. Attendre une baisse nette n'aurait rien apporté ces trois derniers mois.",
+      "source_nom": "Observatoire du Crédit",
+      "source_url": "https://example.com/credit-immobilier",
+      "date": "2026-12-21",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Énergie",
+      "titre": "L'électricité moins chère sur le marché de gros",
+      "fait": "Le prix moyen du mois recule de 12 %. Les éoliennes ont beaucoup produit.",
+      "lecture": "La facture des particuliers ne suit pas tout de suite : elle dépend surtout des contrats signés l'année précédente.",
+      "source_nom": "La Lettre de l'Énergie",
+      "source_url": "https://example.com/electricite-gros",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    },
+    {
+      "rubrique": "Technologie",
+      "titre": "L'Europe veut fabriquer plus de puces, mais pas avant 2030",
+      "fait": "Un fabricant double son usine européenne pour 3 milliards d'euros. Il annonce 1 200 emplois et une ouverture en 2030.",
+      "lecture": "Le projet réduit une dépendance, sans rien changer aux prix des appareils dans les prochaines années.",
+      "source_nom": "Le Fil Techno",
+      "source_url": "https://example.com/usine-puces",
+      "date": "2026-12-22",
+      "certitude": "confirmé"
+    }
+  ],
+  "agenda": [
+    {
+      "quand": "mardi 29",
+      "quoi": "Moral des ménages en France.",
+      "source_url": "https://example.com/agenda-moral"
+    },
+    {
+      "quand": "mercredi 30",
+      "quoi": "Inflation en zone euro, première estimation du mois.",
+      "source_url": "https://example.com/agenda-inflation"
+    },
+    {
+      "quand": "jeudi 31",
+      "quoi": "Inscriptions au chômage aux États-Unis.",
+      "source_url": "https://example.com/agenda-chomage"
+    }
+  ],
+  "mini_lecon": {
+    "titre": "Le prix de gros de l'électricité, c'est quoi ?",
+    "texte": "C'est le prix auquel les producteurs et les fournisseurs s'échangent l'électricité entre eux, heure par heure. Il monte quand il fait froid ou que des centrales s'arrêtent, et baisse quand le vent et le soleil produisent beaucoup. Ta facture suit avec retard, parce que les fournisseurs achètent une grande partie de leur électricité des mois à l'avance."
+  }
+}

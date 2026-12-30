@@ -1,0 +1,13 @@
+# Tes données ne doivent jamais partir dans un dépôt public.
+# Protégées partout, même si le programme a été copié dans un sous-dossier d'un autre dépôt.
+# Le mode GitHub les range quand même dans ta copie privée, avec « git add --force ».
+**/mes-donnees/**
+!**/mes-donnees/LISEZMOI.md
+**/mon-pea-donnees*.json
+**/sortie/
+.env
+
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/

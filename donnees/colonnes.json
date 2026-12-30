@@ -1,0 +1,15 @@
+{
+  "a_propos": "Noms de colonnes reconnus dans les fichiers des courtiers. Tout est écrit en minuscules, sans accent ni ponctuation. Le moteur Python et le tableau de bord lisent la même liste. Pour gérer un nouveau courtier, il suffit d'ajouter ses intitulés ici. L'ordre compte : le premier intitulé trouvé gagne.",
+  "champs": {
+    "isin": ["isin", "code isin", "isin code", "symbole isin", "symbol isin", "code valeur isin", "identifiant isin"],
+    "nom": ["nom", "libelle", "libelle valeur", "nom de la valeur", "designation", "intitule", "titre", "name", "produit", "product", "instrument", "support", "societe", "ligne", "valeur", "valeurs", "description"],
+    "quantite": ["quantite", "qte", "quantity", "nombre de titres", "nombre de parts", "nb titres", "nb de titres", "nb parts", "nombre", "titres", "parts", "position", "shares", "qty", "amount"],
+    "pru": ["pru", "prix de revient unitaire", "prix de revient", "prix revient unitaire", "px de revient", "prix moyen d achat", "prix d achat moyen", "prix moyen", "prix d achat", "prix achat", "cout moyen", "cout d achat", "buyingprice", "buying price", "average price", "avg price", "open price", "pru eur"],
+    "cours": ["cours", "dernier cours", "cours actuel", "dernier", "lastprice", "last price", "last", "cloture", "closing", "cours de cloture", "price", "prix actuel", "vl", "valeur liquidative"],
+    "valorisation": ["valorisation", "valorisation eur", "valorisation en euros", "valeur totale", "valeur en eur", "valeur en euros", "montant", "montant eur", "montant en eur", "montant total", "evaluation", "total", "amount", "value in eur", "market value", "valeur de marche", "valeur"],
+    "code": ["code cotation", "mnemonique", "code mnemonique", "mnemo", "ticker", "symbole", "symbol", "code"],
+    "date_achat": ["date d achat", "date achat", "date", "purchase date"]
+  },
+  "lignes_especes": ["especes", "solde especes", "compte especes", "liquidites", "liquidite", "cash", "tresorerie", "solde en euros", "cash cash fund eur"],
+  "lignes_total": ["total", "total general", "sous total", "total portefeuille", "total valorisation", "total titres", "totaux", "total pea"]
+}
