@@ -6,8 +6,10 @@ Deux résultats :
   coûte de crédits.
 """
 
+import os
 from datetime import timedelta
 
+from moteur import PAGE_D_ESSAI
 from moteur.a_noter import a_noter, regle_a_relire, repere_de
 from moteur.astuces import astuce_de_la_semaine
 from moteur.calculs import suivi_plafond, valoriser
@@ -158,6 +160,8 @@ def preparer(reglages, portefeuille, cours, journal, moment, edition=None, calen
     }
     if donnees["lien_tableau_de_bord"]:
         donnees["lien_ecouter"] = f"{donnees['lien_tableau_de_bord'].split('#')[0]}#ecouter-{jour.isoformat()}"
+    elif os.environ.get("GITHUB_REPOSITORY"):  # mode GitHub : les réglages se changent sur la page ouverte à tous
+        donnees["lien_tableau_de_bord"] = f"{PAGE_D_ESSAI}#installer"
     if a_un_pea(reglages):
         ajouter_les_valeurs_suivies(donnees, reglages, portefeuille, cours)
     if avec_pea or (donnees["rappel"] and donnees["rappel"]["genre"] == "vide"):

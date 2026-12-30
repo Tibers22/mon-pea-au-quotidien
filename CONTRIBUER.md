@@ -8,7 +8,7 @@
 | `questionnaire/` | Toutes les questions (`questions.json`) et les points de départ du tableau de bord (`profils.json`). L'IA, le tableau de bord et le moteur lisent les mêmes fichiers |
 | `moteur/` | Le programme : portefeuille, cours, alertes, contrôles, mise en page, envoi |
 | `newsletter.py` | Les commandes. `python newsletter.py --help` les liste |
-| `tableau-de-bord/` | La page des réglages. `index.html` est fabriqué, ne le modifie pas |
+| `tableau-de-bord/` | La page des réglages. `index.html` est fabriqué, ne le modifie pas. `fabriquer_le_site.py` en fait la page d'essai publique, déposée par GitHub Pages |
 | `google-sheets/` | La feuille de cours et le script d'alerte |
 | `redaction/` | Les consignes d'écriture, la consigne pour lire un portefeuille (le tableau de bord utilise la même) et quatre exemples, qui servent aussi à l'aperçu |
 | `installation/` | Les guides, un chemin par assistant et les modèles de tâches planifiées |
@@ -28,6 +28,8 @@ python newsletter.py test
 
 Ouvre `sortie/test.html` dans un navigateur. Rien ne part sans la commande `envoyer` ou l'option `--envoyer`.
 
+`python tests/essai_reel.py` fabrique une newsletter sans IA avec les vrais cours et la vraie presse, sans l'envoyer. Il faut `requirements-yahoo.txt`.
+
 ## Lancer les tests
 
 ```
@@ -45,7 +47,7 @@ Sans Node ou sans Playwright, les tests concernés sont sautés. Pour tester la 
 - **Une mini-leçon de plus** : ajoute-la dans `donnees/lecons.json`, sans « tu » ni « vous ». Un test vérifie sa longueur et son ton. Si elle dépend de la loi, ajoute `source` et `verifie_le` : ces leçons-là sont à relire une fois par an.
 - **Une astuce de plus** : dans `donnees/astuces.json`, avec la condition qui la rend utile. Elle ne part qu'une fois, un jour calme.
 - **Les dates des banques centrales** : une fois par an, complète `donnees/rendez-vous.json` d'après leurs sites. Attention, la Fed change parfois son calendrier en cours d'année.
-- **Une nouvelle question** : ajoute-la dans `questionnaire/questions.json`. Elle apparaît dans le tableau de bord et elle est vérifiée par le moteur. `"avance": true` la range dans « Plus d'options ».
+- **Une nouvelle question** : ajoute-la dans `questionnaire/questions.json`. Elle apparaît dans le tableau de bord et elle est vérifiée par le moteur. `"avance": true` la range dans « Plus d'options ». Si la réponse parle de la personne (un texte libre, un montant, une date), ajoute `"prive": true` : elle ne passera jamais dans un lien.
 - **Un nouveau style** : copie un style dans `moteur/styles.py`, puis ajoute-le aux choix de `apparence.style`.
 - **Un contrôle de plus sur les portefeuilles** : dans `moteur/controle.py` et `tableau-de-bord/controle.js`. Une question donne toujours une issue à celui qui ne sait pas.
 - **Une phrase du mail** : si elle s'adresse à la personne, elle va dans `moteur/tournures.py`, en « tu » et en « vous ».
@@ -68,7 +70,9 @@ Les personnes déjà installées gardent leur version tant qu'elles n'ont pas di
 
 L'installation en un clic remplace le programme, la page et la consigne de la tâche. Si une version demande davantage (un nouveau droit pour la page, une autre forme de données), ajoute la ligne « Cette version s'installe avec ton IA. » sous ses changements : la page propose alors de le demander à Claude, et « Une nouvelle version », dans `installation/avec-claude.md`, dit comment faire.
 
-Dans une copie du projet que tu publies toi-même, change `DEPOT` dans `moteur/__init__.py`, et les adresses des guides.
+La page d'essai suit toute seule : chaque changement de la page des réglages, une fois dans `main`, la remet en ligne en quelques minutes.
+
+Dans une copie du projet que tu publies toi-même, change `DEPOT` et `PAGE_D_ESSAI` dans `moteur/__init__.py`, le nom du dépôt partout dans `.github/workflows/`, et les adresses des guides.
 
 ## Le style du code
 

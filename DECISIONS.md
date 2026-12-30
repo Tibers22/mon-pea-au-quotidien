@@ -60,13 +60,15 @@ Le lien du mail contient la date de la newsletter. Rouvrir un vieux message ne p
 
 ## Le portefeuille : chez la personne, jamais chez nous
 
-Avec Claude, il est dans la base privée du tableau de bord, lisible par son propriétaire seulement. Avec ChatGPT, il est dans sa bibliothèque de fichiers. Avec GitHub, il est dans une copie privée du projet, et le programme refuse de démarrer si elle est publique. Un fichier dans la feuille de cours aurait été plus simple, mais il aurait fallu y mettre les quantités.
+Avec Claude, il est dans la base privée du tableau de bord, lisible par son propriétaire seulement. Avec ChatGPT, il est dans sa bibliothèque de fichiers. Avec GitHub, il est dans une copie privée du projet, et le programme refuse de travailler si elle est publique. Un fichier dans la feuille de cours aurait été plus simple, mais il aurait fallu y mettre les quantités.
 
 ## Qui réveille quoi
 
 - **La newsletter** : une tâche planifiée de l'IA, seule capable de choisir et d'expliquer l'actualité.
 - **Les alertes** : un script Google ou GitHub. Comparer deux nombres ne demande pas d'IA, donc pas de crédit.
-- **Sans IA** : GitHub Actions. L'horaire suit l'heure de Paris, mais [GitHub peut le retarder](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Les tâches s'arrêtent après 60 jours sans activité dans un dépôt public. Dans la copie privée, la règle ne s'applique pas.
+- **Sans IA** : GitHub Actions, un passage par heure. L'horaire suit l'heure de Paris, mais [GitHub peut le retarder, et même sauter un passage](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+Un seul passage par jour, à l'heure exacte, aurait coûté moins cher. Mais il aurait fallu changer l'heure dans un fichier technique, et un passage sauté aurait fait perdre la newsletter du jour. Avec un passage par heure, l'heure est un réglage comme les autres et les deux passages suivants rattrapent une panne. Le prix : une demi-heure d'écart au plus, et un tiers environ de ce que GitHub [offre chaque mois](https://docs.github.com/en/billing/concepts/product-billing/github-actions) aux dépôts privés.
 
 L'IA n'écrit que du texte, dans un fichier. Le programme fait les chiffres, les contrôles et la mise en page. C'est moins de crédits, un mail identique d'un jour à l'autre, et aucun chiffre du portefeuille recopié par une IA.
 
@@ -90,7 +92,13 @@ La tâche garde la version installée, et vérifie son empreinte chaque matin av
 
 Quand une version sort, la newsletter le dit, avec ce qu'elle change, puis une fois par semaine au plus. La tâche télécharge les fichiers sans les exécuter et les range dans la base de la personne. Un clic sur « Installer » vérifie leurs empreintes, change la consigne de la tâche, range le nouveau programme, puis remplace la page. Si un fichier manque ou s'il est abîmé, rien ne change.
 
-En mode GitHub, la même chose se fait avec une automatisation à lancer à la main. Les automatisations elles-mêmes ne sont jamais remplacées : l'heure choisie s'y trouve, et GitHub interdit à un robot d'y toucher.
+En mode GitHub, la même chose se fait avec une automatisation à lancer à la main. GitHub interdit à un robot de toucher aux automatisations elles-mêmes. Elles contiennent donc le moins possible : toutes les décisions sont dans le programme, qui lui se remplace.
+
+## La page d'essai : la vraie, pas une démonstration
+
+Une page de démonstration à part aurait vieilli de son côté. Celle qui est ouverte à tous est donc la page des réglages, la même que chez Claude, sans rien derrière. Quand elle n'est reliée à aucune IA, l'onglet Historique laisse la place à un onglet Installer. Ce qu'on y a choisi n'est pas perdu : la demande préparée pour Claude ou ChatGPT le contient, et le mode sans IA s'installe entièrement depuis cette page.
+
+Le portefeuille, l'adresse et les textes écrits par la personne ne passent jamais dans un lien : une adresse de page reste dans l'historique du navigateur. Et une page ouverte à tous doit pouvoir être crue quand elle dit que rien n'est envoyé : le navigateur a l'interdiction de la laisser parler à d'autres sites que GitHub et celui du lecteur Excel, et les polices sont servies sur place plutôt que par Google.
 
 ## Le plafond des versements
 

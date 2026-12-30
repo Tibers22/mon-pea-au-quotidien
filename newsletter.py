@@ -26,10 +26,14 @@ Utilisation : python newsletter.py COMMANDE
   envoyer NOM                  envoie un mail fabriqué (newsletter, alerte, rappel, test)
   noter NOM                    inscrit l'envoi au journal (« noter message ID » pour une réponse traitée)
   messages                     donne la recherche qui trouve les réponses de la personne dans sa boîte mail
-  quotidien [--cours FICHIER]  mode GitHub, sans IA : tout d'un coup
+  quotidien [--cours FICHIER]  sans IA : tout d'un coup
 
   installer --page … --slug … --feuille …
                                avec Claude : les documents à ranger et la consigne de la tâche planifiée
+
+  passage [--pour QUOI]        mode GitHub : dit ce qu'il y a à faire à ce passage, sans rien envoyer
+  faire QUOI                   mode GitHub : le fait, puis range le journal dans la copie privée
+  garder MESSAGE               mode GitHub : range les données changées dans la copie privée
   mettre-a-jour DOSSIER        mode GitHub : remplace le programme par la version de ce dossier
 
 « lire-portefeuille » n'enregistre rien. Une question reçoit sa réponse avec
@@ -57,7 +61,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from moteur import VERSION
+from moteur import PAGE_D_ESSAI, VERSION
 from moteur import alertes as module_alertes
 from moteur import journal as module_journal
 from moteur.annonces import annonce_du_jour
@@ -65,6 +69,7 @@ from moteur.calculs import PLAFONDS, valoriser
 from moteur.calendrier import PARIS, maintenant, raison_fermeture
 from moteur.contenu import nombre_de_mots, verifier_contenu
 from moteur.controle import controler, fiche_depuis_un_fichier
+from moteur.copie_github import c_est_l_heure, copie_privee, garder, verifier_le_droit_d_ecrire
 from moteur.cours import CHANGE, PLACES_SANS_COURS, en_euros, lire_feuille_de_cours, lire_yfinance, telecharger_feuille
 from moteur.echeances import ajouter_recherches, lire_echeances
 from moteur.envoi import destinataire, envoyer
@@ -77,7 +82,7 @@ from moteur.operations import (
     suivre_un_retour, trouver_la_ligne,
 )
 from moteur.outils import (
-    DOSSIER_PROJET, ErreurClaire, compter, date_courte, ecrire_json, ecrire_texte, euros_fr, lire_date, lire_json, nombre_fr,
+    DOSSIER_PROJET, ErreurClaire, compter, date_courte, ecrire_json, ecrire_texte, euros_fr, lire_date, lire_json, majuscule, nombre_fr,
 )
 from moteur.paquet import commit_du_dossier, document_du_code, modele_de_consigne, remplir_la_consigne
 from moteur.portefeuille import (
@@ -116,12 +121,18 @@ def moment_present():
     return maintenant()
 
 
-def charger_tout():
-    """Réglages vérifiés, portefeuille et journal."""
+def charger_les_reglages():
+    """Les réglages, complétés et vérifiés."""
     reglages = lire_reglages(DOSSIER_DONNEES / "reglages.json")
     erreurs = verifier(reglages)
     if erreurs:
         raise ErreurClaire("Il y a une erreur dans les réglages :\n  " + "\n  ".join(erreurs))
+    return reglages
+
+
+def charger_tout():
+    """Réglages vérifiés, portefeuille et journal."""
+    reglages = charger_les_reglages()
     portefeuille = verifier_lignes({})
     journal = module_journal.lire_journal(DOSSIER_DONNEES / "journal.json")
     if a_un_pea(reglages):
@@ -383,13 +394,17 @@ def commande_enregistrer_portefeuille(options):
     dire_ce_qu_il_faut_garder()
 
 
-def dire_ce_qu_il_faut_garder():
+def dire_ce_qu_il_faut_garder(reglages_changes=False):
     """Les documents à recopier dans la mémoire de l'assistant après un changement de portefeuille."""
+    if os.environ.get("GITHUB_REPOSITORY"):
+        return  # « garder » s'en charge
     print("À garder dans ta mémoire :")
     for document, contenu in (("actuel", PORTEFEUILLE), ("versions", VERSIONS)):
         if (DOSSIER_DONNEES / contenu).exists():
             print(f"  portefeuille/{document} : {DOSSIER_DONNEES / contenu}")
     print("  portefeuille/en_attente : à supprimer s'il existe")
+    if reglages_changes:
+        print(f"  reglages/actuels : {DOSSIER_DONNEES / 'reglages.json'}")
 
 
 def commande_rien_na_change(options):
@@ -454,7 +469,10 @@ def commande_operation(options):
         doute = doute_sur_le_plafond(operation["montant"], reglages["pea"].get("versements"), plafond)
     if doute:
         print(f"À confirmer : {doute}")
-        print("Rien n'est enregistré. Pose la question à la personne, puis relance la même commande avec --confirme si c'est juste.")
+        if os.environ.get("GITHUB_REPOSITORY"):
+            print("Rien n'est enregistré. Corrige, ou recommence en cochant « C'est juste ».")
+        else:
+            print("Rien n'est enregistré. Pose la question à la personne, puis relance la même commande avec --confirme si c'est juste.")
         return
 
     if ancien.get("empreinte") and ancien["lignes"]:
@@ -470,9 +488,7 @@ def commande_operation(options):
         if operation["genre"] == "achat" and nom == operation["nom"]:
             print(f"  Code de cotation à trouver : {nom}. Puis : operation correction \"{nom}\" --code PLACE:SYMBOLE")
     reglages_changes = suivre_les_reglages(reglages, operation, options.premier)
-    dire_ce_qu_il_faut_garder()
-    if reglages_changes:
-        print(f"  reglages/actuels : {DOSSIER_DONNEES / 'reglages.json'}")
+    dire_ce_qu_il_faut_garder(reglages_changes)
 
 
 def suivre_les_reglages(reglages, operation, premier=False):
@@ -721,25 +737,29 @@ def commande_composer(options):
     fabriquer_newsletter(reglages, donnees, contenu)
 
 
+def raison_de_ne_pas_surveiller(reglages, moment, horaire):
+    """Pourquoi ne pas regarder les cours maintenant, ou None s'il faut le faire."""
+    if not a_un_pea(reglages) or not lire_valeur(reglages, "alertes.actives"):
+        return "Alertes désactivées."
+    if en_pause(reglages, moment.date()):
+        return "Alertes en pause, selon tes réglages."
+    if horaire and lire_valeur(reglages, "alertes.moteur") != "github":
+        return "Les alertes ne sont pas confiées à GitHub, selon tes réglages."
+    if not module_alertes.passage_prevu(horaire, lire_valeur(reglages, "alertes.passages")):
+        return "Pas de vérification prévue à cette heure, selon tes réglages."
+    ferme = raison_fermeture(moment.date())
+    if ferme is not None:
+        return f"Bourse fermée : c'est {ferme}."
+    return None
+
+
 def commande_alertes(options):
     """Cherche les forts mouvements. Ne fait rien s'il n'y en a pas."""
     reglages, portefeuille, journal = charger_tout()
     moment = moment_present()
-    if not a_un_pea(reglages) or not lire_valeur(reglages, "alertes.actives"):
-        print("Alertes désactivées.")
-        return
-    if en_pause(reglages, moment.date()):
-        print("Alertes en pause, selon tes réglages.")
-        return
-    if options.horaire and lire_valeur(reglages, "alertes.moteur") != "github":
-        print("Les alertes ne sont pas confiées à GitHub, selon tes réglages.")
-        return
-    if not module_alertes.passage_prevu(options.horaire, lire_valeur(reglages, "alertes.passages")):
-        print("Pas de vérification prévue à cette heure, selon tes réglages.")
-        return
-    ferme = raison_fermeture(moment.date())
-    if ferme is not None:
-        print(f"Bourse fermée : c'est {ferme}.")
+    raison = raison_de_ne_pas_surveiller(reglages, moment, options.horaire)
+    if raison is not None:
+        print(raison)
         return
     cours = charger_cours(options.cours, reglages, portefeuille)
     valeurs = valeurs_a_demander(reglages, portefeuille)
@@ -784,6 +804,7 @@ def commande_test(options):
             continue  # avec Claude, il n'y a qu'une façon d'envoyer
         if question["moment"] == "installation" and question_concerne(question, reglages):
             resume.append((question["question"], libelle(question, lire_valeur(reglages, question["id"]))))
+    resume.append(("Quand arrive-t-elle ?", majuscule(horaire(reglages)["en_clair"])))
     page = composer_test(creer_theme(reglages), donnees, resume)
     phrases = [dire(donnees, "test_titre") + ".", dire(donnees, "test_texte")]
     for nom, valeur in resume:
@@ -996,6 +1017,114 @@ def etat_de_l_installation(options, code, cron):
     return etat
 
 
+# ------------------------------------------------------------- le mode GitHub
+
+# Ce que « passage » peut décider, et les commandes que « faire » lance alors.
+A_FAIRE = {
+    "test": [["test", "--envoyer"]],
+    "premiere": [["test", "--envoyer"], ["quotidien", "--envoyer", "--forcer"]],
+    "newsletter": [["quotidien", "--envoyer", "--forcer"]],
+    "du-jour": [["quotidien", "--envoyer"]],
+    "rien-na-change": [["rien-na-change"]],
+    "alertes": [["alertes", "--envoyer"]],
+}
+# Ce que la personne lit en haut de la page de l'exécution, sur GitHub.
+RESULTATS = {
+    "test": "Le mail de test est parti. Rien reçu ? Regarde dans les spams.",
+    "premiere": "Le mail de test est parti, suivi de ta première newsletter. Rien reçu ? Regarde dans les spams.",
+    "newsletter": "Ta newsletter est partie.",
+    "du-jour": "Ta newsletter est partie.",
+    "rien-na-change": "C'est noté : rien n'a changé dans ton PEA.",
+    "alertes": "Les cours sont vérifiés.",
+}
+
+
+def commande_passage(options):
+    """Dit ce qu'il y a à faire à ce passage. N'envoie rien, et n'a besoin d'aucune bibliothèque à installer."""
+    faire, pourquoi = que_faire(options)
+    print(pourquoi)
+    ecrire_pour_github("GITHUB_OUTPUT", f"faire={faire}")
+    if not faire:
+        ecrire_pour_github("GITHUB_STEP_SUMMARY", pourquoi)
+
+
+def ecrire_pour_github(variable, ligne):
+    """Ajoute une ligne à un des fichiers que GitHub relit : le résumé de l'exécution, ou les résultats d'une étape."""
+    chemin = os.environ.get(variable, "")
+    if chemin:
+        with open(chemin, "a", encoding="utf-8") as fichier:
+            fichier.write(ligne + "\n")
+
+
+def que_faire(options):
+    """(ce qu'il faut faire, pourquoi). Rien à faire : un texte vide.
+
+    Un passage automatique ne signale une erreur que si la personne peut la corriger : GitHub lui
+    écrit à chaque échec, et il y a dix-huit passages par jour.
+    """
+    evenement = os.environ.get("GITHUB_EVENT_NAME", "workflow_dispatch")
+    automatique = evenement == "schedule"
+    privee = copie_privee()
+    if privee == "non" and not automatique:
+        raise ErreurClaire(
+            "Cette copie est publique : tout le monde verrait ton portefeuille. Passe-la en privé dans Settings, "
+            "tout en bas de la page, « Change visibility »."
+        )
+    if privee == "inconnu" and not automatique:
+        raise ErreurClaire("GitHub ne répond pas : impossible de vérifier que ta copie est privée. Réessaie dans quelques minutes.")
+    if privee != "oui":
+        return "", "Cette copie est publique, ou GitHub ne répond pas : le programme ne fait rien."
+    if options.pour == "mise-a-jour":
+        return options.pour, "Cette copie est privée."
+    if not (DOSSIER_DONNEES / "reglages.json").exists():
+        if automatique:
+            return "", "Pas encore de réglages dans cette copie : rien à faire."
+        raise ErreurClaire(f"Il n'y a pas encore de réglages dans ta copie. Range-les d'abord : {PAGE_D_ESSAI}#installer t'explique comment.")
+    if options.pour == "operation" or options.demande == "rien-na-change":
+        return options.demande or options.pour, "Demandé à la main."
+    moment = moment_present()
+    try:
+        reglages = charger_les_reglages()
+    except ErreurClaire as erreur:
+        if automatique and moment.hour != 7:  # une fois par jour suffit pour le rappeler
+            return "", f"Rien ne part tant que ce n'est pas corrigé. {erreur}"
+        raise
+    if options.pour == "alertes":
+        raison = raison_de_ne_pas_surveiller(reglages, moment, options.horaire)
+        if raison is not None:
+            return "", raison
+        return "alertes", "Les cours vont être vérifiés."
+    journal = module_journal.lire_journal(DOSSIER_DONNEES / "journal.json")
+    if evenement == "push":
+        if journal["envois"]:
+            return "test", "Tes réglages ont changé : un mail de test part."
+        return "premiere", "Tes réglages sont là : un mail de test part, suivi de ta première newsletter."
+    if not automatique:
+        return options.demande or "test", "Demandé à la main."
+    raison = raison_de_silence(reglages, journal, moment.date())
+    if raison is not None:
+        return "", f"Rien à envoyer : {raison}."
+    if not c_est_l_heure(reglages, moment, options.horaire):
+        return "", f"Ce n'est pas le moment : elle arrive {horaire(reglages)['en_clair']}."
+    return "du-jour", "C'est l'heure."
+
+
+def commande_faire(options):
+    """Fait ce que « passage » a décidé, puis range le journal : sans lui, la même newsletter repartirait."""
+    verifier_le_droit_d_ecrire()
+    for arguments in A_FAIRE[options.quoi]:
+        choix = lire_options(arguments)
+        choix.action(choix)
+    garder(f"Journal du {moment_present().date().isoformat()}")
+    ecrire_pour_github("GITHUB_STEP_SUMMARY", RESULTATS[options.quoi])
+
+
+def commande_garder(options):
+    """Range dans la copie privée ce qui vient de changer."""
+    if garder(options.message):
+        print("Enregistré dans ta copie.")
+
+
 def commande_mettre_a_jour(options):
     """Mode GitHub : le programme de cette copie est remplacé. Les données et les automatisations ne bougent pas."""
     avant, apres, a_recopier = remplacer_le_programme(Path(options.dossier).resolve(), DOSSIER_PROJET)
@@ -1098,6 +1227,17 @@ def lire_options(arguments):
     installation.add_argument("--tache", default="", help="l'identifiant de la tâche planifiée, si elle existe déjà")
     installation.add_argument("--mise-a-jour", action="store_true", help="une nouvelle version : les données de la personne ne sont pas réécrites")
     installation.set_defaults(action=commande_installer)
+    passage = commandes.add_parser("passage")
+    passage.add_argument("--pour", choices=["newsletter", "alertes", "operation", "mise-a-jour"], default="newsletter")
+    passage.add_argument("--demande", choices=["", "test", "newsletter", "rien-na-change"], default="")
+    passage.add_argument("--horaire", default="")
+    passage.set_defaults(action=commande_passage)
+    travail = commandes.add_parser("faire")
+    travail.add_argument("quoi", choices=list(A_FAIRE))
+    travail.set_defaults(action=commande_faire)
+    rangement = commandes.add_parser("garder")
+    rangement.add_argument("message")
+    rangement.set_defaults(action=commande_garder)
     copie = commandes.add_parser("mettre-a-jour")
     copie.add_argument("dossier", help="un dossier qui contient la nouvelle version")
     copie.set_defaults(action=commande_mettre_a_jour)
@@ -1111,6 +1251,8 @@ def main(arguments=None):
         options.action(options)
     except ErreurClaire as erreur:
         print(f"Arrêt : {erreur}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":  # GitHub l'affiche alors en haut de la page de l'exécution
+            print("::error title=Ce qu'il faut corriger::" + str(erreur).replace("%", "%25").replace("\n", "%0A"), file=sys.stderr)
         return 1
     return 0
 

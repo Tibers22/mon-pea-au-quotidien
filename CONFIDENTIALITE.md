@@ -20,6 +20,14 @@ Avec Claude, ta page peut faire quatre choses en ton nom, quand tu cliques : cha
 
 Ton IA lit ton portefeuille pour écrire la newsletter, mais le résumé qu'on lui donne ne contient ni montant ni nombre de titres : le nom des lignes, leur poids, leur variation, et ta raison de les avoir si tu l'as écrite. Les conditions de son éditeur s'appliquent donc : regarde dans tes réglages si tes conversations servent à l'entraînement.
 
+## La page d'essai
+
+La page ouverte à tous ([tibers22.github.io/mon-pea-au-quotidien](https://tibers22.github.io/mon-pea-au-quotidien/)) n'est reliée à rien. Tes choix, et ton portefeuille si tu l'y écris, restent dans ton navigateur. Elle ne compte pas les visites et ne pose pas de cookie, mais GitHub, qui l'héberge, voit passer les adresses des visiteurs comme tout hébergeur.
+
+Quand elle te renvoie vers Claude ou ChatGPT, l'adresse du lien contient ton style, tes horaires et tes rubriques. Elle ne contient ni ton adresse, ni ton prénom, ni ton portefeuille, ni un texte que tu as écrit : tu les donnes toi-même ensuite, si tu veux.
+
+Elle ne parle à un autre site que dans deux cas : quand tu lui donnes l'adresse de ta copie, elle demande à GitHub si cette copie est publique, pour t'avertir. Et quand tu déposes un fichier Excel, elle télécharge de quoi le lire. Le fichier, lui, ne quitte pas ton navigateur.
+
 ## Quand tu l'écoutes
 
 C'est la voix de ton navigateur qui lit. La page choisit une voix installée sur ton appareil quand il y en a une : le texte n'en sort pas. À défaut, certaines voix de Chrome et d'Edge sont des services en ligne, et le texte lu passe alors par l'éditeur du navigateur.
@@ -30,7 +38,7 @@ C'est la voix de ton navigateur qui lit. La page choisit une voix installée sur
 
 ## Avec GitHub
 
-Tes réglages, ton portefeuille et le journal sont dans ta copie du projet. **Elle doit être privée.** Le programme refuse de démarrer si elle est publique. Une copie faite avec le bouton « Fork » reste publique : utilise « Use this template ». Ta clé ou ton mot de passe d'envoi va dans les secrets de cette copie, que GitHub ne montre plus ensuite.
+Tes réglages, ton portefeuille et le journal sont dans ta copie du projet. **Elle doit être privée.** Le programme refuse de travailler si elle est publique. Une copie faite avec le bouton « Fork » reste publique : utilise « Use this template ». Ta clé ou ton mot de passe d'envoi va dans les secrets de cette copie, que GitHub ne montre plus ensuite.
 
 Pour trouver des titres de presse, le script interroge Google Actualités avec le nom de tes valeurs, sans dire que tu les possèdes. Sans feuille de cours, il demande les cours à Yahoo Finance.
 
@@ -41,7 +49,7 @@ Pour trouver des titres de presse, le script interroge Google Actualités avec l
 
 ## Tout effacer
 
-1. Tableau de bord, onglet Historique, « Tout effacer ». Avec Claude, ce bouton arrête aussi la tâche planifiée. Avec ChatGPT, supprime le dossier « Mon PEA au quotidien » de ta bibliothèque et les conversations où tu as donné des captures.
+1. Tableau de bord, onglet Historique, « Tout effacer ». Avec Claude, ce bouton arrête aussi la tâche planifiée. Sur la page d'essai, il est dans l'onglet Installer et vide ce que ton navigateur a gardé. Avec ChatGPT, supprime le dossier « Mon PEA au quotidien » de ta bibliothèque et les conversations où tu as donné des captures.
 2. Supprime les tâches planifiées de ton IA, puis la page elle-même.
 3. Supprime la feuille de cours dans Google Drive. Son script disparaît avec elle.
 4. Avec GitHub, supprime ta copie du projet.

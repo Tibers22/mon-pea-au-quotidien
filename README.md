@@ -4,6 +4,8 @@ Une newsletter de Bourse écrite pour toi, dans ta boîte mail chaque matin avan
 
 Tu donnes le lien de ce projet à ton IA. Elle te pose quelques questions, installe tout, puis t'écrit. Si tu as un PEA (plan d'épargne en actions), elle part de tes propres lignes. Sinon, elle parle de l'actualité financière qui t'intéresse. C'est gratuit, et le code est ouvert.
 
+**[Essaie les réglages](https://tibers22.github.io/mon-pea-au-quotidien/)** dans ton navigateur, sans compte et sans rien installer : l'aperçu change en direct.
+
 ![Quatre styles de newsletter : la lettre, le terminal sur fond sombre, le quotidien et l'épuré](docs/images/styles.png)
 
 *Aperçus avec des entreprises et des chiffres inventés.*
@@ -19,15 +21,20 @@ Tu donnes le lien de ce projet à ton IA. Elle te pose quelques questions, insta
 
 Rien n'est programmé avant ton accord, et tout peut changer ensuite.
 
+Tu préfères choisir d'abord ? Règle tout sur la [page d'essai](https://tibers22.github.io/mon-pea-au-quotidien/), puis ouvre l'onglet Installer : tes choix suivent.
+
 | | Claude | ChatGPT | Sans IA, avec GitHub |
 |---|---|---|---|
 | Il te faut | Un abonnement payant et une adresse Gmail | Un abonnement Plus ou au-dessus, dans une tâche « Work », et une adresse Gmail | Un compte GitHub gratuit |
-| Ce que tu reçois | Des actualités choisies et expliquées | Pareil | Des chiffres, des titres de presse avec leur lien et une mini-leçon toute prête |
-| Changer quelque chose | Sur ta page, ou en le demandant | En le demandant | Sur une page, puis tu recopies |
+| Ce que tu reçois | Des actualités choisies et expliquées | Pareil | Des chiffres, des titres de presse avec leur lien et une mini-leçon toute prête ([exemple](docs/images/sans-ia.png)) |
+| Installer | Tu réponds à ses questions | Pareil | Quatre étapes guidées sur la [page d'essai](https://tibers22.github.io/mon-pea-au-quotidien/#installer), dix minutes |
+| Changer quelque chose | Sur ta page, ou en le demandant | En le demandant | Sur la page d'essai, puis tu recopies |
 | Coût en plus | Une petite part de ton abonnement chaque matin | Pareil | Aucun, dans la limite gratuite de GitHub |
 | Déjà essayé | Oui : partie seule trois matins de suite, fin décembre 2026 | Pas encore : écrit d'après la documentation | Pas encore en vrai |
 
 Le détail : [Claude](installation/avec-claude.md), [ChatGPT](installation/avec-chatgpt.md), [GitHub](installation/4-mode-github.md).
+
+**Sans IA, comment ça marche ?** GitHub garde une copie privée du programme et de tes réglages. À ton heure, une de ses machines rassemble les cours et les titres de presse, fabrique ton mail et te l'envoie depuis ta propre boîte. Ton ordinateur peut rester éteint.
 
 ## Ton PEA, comme tu peux le donner
 
@@ -99,7 +106,7 @@ Ton portefeuille et tes réglages restent dans ton espace : la base privée de t
 
 ## Où en est le projet
 
-Version 1.0, décembre 2026. Le code est testé (lecture des fichiers, contrôle des portefeuilles, achats et ventes, cours, alertes, garde-fous, mise en page, tableau de bord) et, avec Claude et Gmail, la newsletter est partie seule trois matins de suite, ordinateur éteint.
+Version 1.1, décembre 2026. Le code est testé (lecture des fichiers, contrôle des portefeuilles, achats et ventes, cours, alertes, garde-fous, mise en page, tableau de bord) et, avec Claude et Gmail, la newsletter est partie seule trois matins de suite, ordinateur éteint.
 
 Reste à éprouver en conditions réelles : ChatGPT de bout en bout, les vraies captures de chaque courtier (l'essai s'est fait sur des écrans inventés), le mode GitHub, et ses envois par Resend, Brevo et mot de passe d'application. Si quelque chose casse, ou si ça marche chez toi, [dis-le ici](https://github.com/Tibers22/mon-pea-au-quotidien/issues/new/choose), sans tes montants ni ton adresse : la page est publique.
 

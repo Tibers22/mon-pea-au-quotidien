@@ -11,7 +11,7 @@ from openpyxl import load_workbook
 
 from moteur import VERSION
 from moteur.importation import REGLAGES_D_ALERTE, etat_du_script, importer, lire_feuille_alertes, reglages_d_alerte
-from moteur.nouveautes import lire_les_nouveautes
+from moteur.nouveautes import SEULEMENT_DANS_LE_PROJET, lire_les_nouveautes
 from moteur.outils import lire_json
 from moteur.reglages import charger_questions, completer, question_concerne, verifier, verifier_reponse
 
@@ -92,6 +92,13 @@ def test_aucune_donnee_personnelle_ni_cle():
             continue  # les tests inventent des adresses pour les vérifier
         for domaine in adresse.findall(texte):
             assert domaine in permises or domaine.startswith(("0.", "3.")), f"{chemin.name} : {domaine}"
+
+
+def test_les_reponses_personnelles_ne_vont_pas_dans_un_lien():
+    """Un texte libre, une adresse, un montant, une date ou une liste de valeurs parle de la personne."""
+    for question in charger_questions():
+        if question["type"] in ("texte", "adresse", "montant", "date", "valeurs", "reperes"):
+            assert question.get("prive") is True, question["id"]
 
 
 def test_la_licence_ne_donne_le_nom_de_personne():
@@ -197,19 +204,22 @@ def test_la_feuille_de_cours_et_le_moteur_parlent_la_meme_langue(tmp_path):
 def test_les_automatisations_github():
     yaml = pytest.importorskip("yaml")
     envoi = (DOSSIER / "moteur" / "envoi.py").read_text(encoding="utf-8")
-    for nom in ("newsletter", "alertes", "operation", "mise-a-jour", "tests"):
-        texte = (DOSSIER / ".github" / "workflows" / f"{nom}.yml").read_text(encoding="utf-8")
-        yaml.safe_load(texte)
+    dossier = DOSSIER / ".github" / "workflows"
+    assert sorted(chemin.stem for chemin in dossier.glob("*.yml")) == ["alertes", "mise-a-jour", "newsletter", "operation", "page-d-essai", "tests"]
+    for chemin in dossier.glob("*.yml"):
+        texte = chemin.read_text(encoding="utf-8")
+        for tache in yaml.safe_load(texte)["jobs"].values():
+            for etape in tache["steps"]:
+                assert "${{" not in etape.get("run", ""), etape  # une saisie n'est jamais collée dans une commande
         for action in re.findall(r"uses: (\S+)", texte):
             assert re.fullmatch(r"[\w/-]+@[0-9a-f]{40}", action), f"{action} doit être figée par son commit"
         for secret in re.findall(r"secrets\.(\w+)", texte):
             assert secret in envoi, secret
-        if nom != "tests":
-            assert "vars.NEWSLETTER_ACTIVE == 'oui'" in texte
-            assert texte.index("dépôt est privé") < texte.index("actions/checkout")
-            assert "${{ inputs." not in texte.split("run: |", 1)[1].split("env:")[0]  # une saisie n'est jamais collée dans une commande
-        if nom in ("newsletter", "alertes"):
-            assert 'timezone: "Europe/Paris"' in texte
+        if chemin.name in SEULEMENT_DANS_LE_PROJET:
+            assert "github.repository == 'Tibers22/mon-pea-au-quotidien'" in texte or "!github.event.repository.private" in texte
+        else:
+            assert "newsletter.py passage" in texte.split("actions/setup-python")[0]  # d'abord la vérification que la copie est privée
+        assert texte.count("- cron:") == texte.count('timezone: "Europe/Paris"')
 
 
 def test_la_competence_est_acceptee_par_les_assistants():

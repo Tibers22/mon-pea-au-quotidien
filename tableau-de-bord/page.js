@@ -52,7 +52,8 @@ let changementsAvantLecture = [];
 
 // ------------------------------------------------------------------ petits outils
 
-const presents = (enfants) => enfants.flat().filter((enfant) => enfant !== null && enfant !== undefined && enfant !== "");
+const colles = (texte) => (typeof texte === "string" ? texte.replaceAll("« ", "«\u00a0").replaceAll(" »", "\u00a0»") : texte); // un guillemet ne reste pas seul en bout de ligne
+const presents = (enfants) => enfants.flat().filter((enfant) => enfant !== null && enfant !== undefined && enfant !== "").map(colles);
 const remplir = (zone, ...enfants) => zone.replaceChildren(...presents(enfants)); // replaceChildren(null) écrirait « null »
 function creer(balise, attributs = {}, ...enfants) {
   const element = document.createElement(balise);
@@ -134,6 +135,7 @@ const aUnPea = () => reponse("pea.a_un_pea") === true;
 
 function concerne(q) {
   if (q.id === "envoi.mode" && etat.mode !== "local") return false; // avec Claude, elle part toujours de Gmail
+  if (q.id === "alertes.moteur" && sansIA()) return false; // c'est alors GitHub qui surveille
   if (q.branche === "avec_pea" && !aUnPea()) return false;
   if (q.branche === "sans_pea" && reponse("pea.a_un_pea") !== false) return false;
   if (!q.visible_si) return true;
@@ -181,7 +183,8 @@ const PLAN = [
   { zone: "formulaire", etape: "actualites", titre: "Les sujets suivis", ids: ["actualites.domaines", "actualites.en_plus", "actualites.envies"] },
   { zone: "formulaire", etape: "-", titre: "Ton PEA dans la newsletter", ids: ["rubriques.pea_en_tete", "rubriques.montants", "rubriques.repartition", "rubriques.evolution", "rubriques.plafond", "rubriques.graphique", "pea.comparaison", "rubriques.calendrier", "pea.calendrier_types", "pea.calendrier_avance", "rubriques.point_du_mois"] },
   { zone: "formulaire", etape: "rubriques", titre: "Les autres rubriques", ids: ["rubriques.indices"] },
-  { zone: "formulaire", etape: "envoi", titre: "Recevoir les mails", ids: ["envoi.adresse", "envoi.jours", "envoi.jours_choisis", "envoi.heure", "envoi.bilan", "envoi.reprise", "envoi.nouveautes", "envoi.mode"] },
+  { zone: "formulaire", etape: "envoi", titre: "Recevoir les mails", ids: ["envoi.adresse", "envoi.jours", "envoi.jours_choisis", "envoi.heure", "envoi.bilan", "envoi.reprise", "envoi.nouveautes"] },
+  { zone: "questions-envoi", etape: "-", titre: "", ids: ["envoi.mode"] },
   { zone: "questions-pea", etape: "-", titre: "", ids: ["pea.frequence_maj"] },
   { zone: "questions-pea", etape: "-", titre: "Le plan", ids: ["pea.ouverture", "pea.versements", "pea.plafond", "pea.horizon"] },
   { zone: "questions-pea", etape: "-", titre: "Tes habitudes", ids: ["pea.achat_regulier", "pea.achat_montant", "pea.achat_quoi", "pea.achat_jour", "pea.conseiller", "pea.conseiller_jour"] },
@@ -783,9 +786,14 @@ function dessinerAvis() {
     avis = { texte: `Ton nouvel horaire (${joursEnClair(reglagesDEnvoi())}, vers ${heureLisible(reponse("envoi.heure"))}) n'est pas encore appliqué à la tâche planifiée.`,
       boutons: [["Appliquer cet horaire", appliquerLHoraire, true]] };
   }
+  if (!avis && etat.mode === "local" && ongletActif !== "installer") {
+    avis = { texte: "Mon PEA au quotidien, une newsletter de Bourse gratuite, écrite à partir de ton PEA. Essaie les réglages : l'aperçu suit. Rien n'est envoyé, tes choix restent dans ce navigateur.",
+      boutons: [["L'installer", () => { ouvrir("installer"); window.scrollTo({ top: 0 }); }, true]], lien: { href: D.depot, texte: "Voir le projet" } };
+  }
   zone.hidden = !avis;
   if (!avis) return;
-  remplir(zone, creer("p", {}, avis.texte), creer("div", { class: "boutons" }, avis.boutons.map(([texte, action, plein]) => creer("button", { type: "button", class: plein ? "principal" : "secondaire", onclick: action }, texte))));
+  remplir(zone, creer("p", {}, avis.texte), creer("div", { class: "boutons" }, avis.boutons.map(([texte, action, plein]) => creer("button", { type: "button", class: plein ? "principal" : "secondaire", onclick: action }, texte)),
+    avis.lien ? creer("a", { class: "lien", href: avis.lien.href, target: "_blank", rel: "noopener" }, avis.lien.texte) : null));
 }
 
 // Le bouton « Rien n'a changé » d'un mail ouvre cette page avec #rien-au-2026-12-24. La date vient du mail :
@@ -817,7 +825,7 @@ function lireLAdresse() {
   if (nom === "achat") etat.achatVoulu = true;
   if (nom === "nouvelle-version") { etat.versionVoulue = true; ouvrir("reglages"); dessinerLaNouvelleVersion(); }
   if (nom === "horaire") { ouvrir("reglages"); $("branchement").scrollIntoView({ block: "center" }); }
-  if (date || aEcouter || ["reglages", "portefeuille", "alertes", "historique", "achat"].includes(nom)) {
+  if (date || aEcouter || ["reglages", "portefeuille", "alertes", "historique", "installer", "achat"].includes(nom)) {
     ongletVoulu = date || nom === "achat" ? "portefeuille" : aEcouter ? "historique" : nom;
     ouvrir(ongletVoulu);
   }
@@ -1086,13 +1094,13 @@ $("saisie-suivie").addEventListener("keydown", (e) => { if (e.key === "Enter") {
 function dessinerModeEmploiAlertes() {
   const zone = $("mode-emploi-alertes");
   if (!reponse("alertes.actives")) { remplir(zone); return; }
-  const moteur = reponse("alertes.moteur");
+  const moteur = sansIA() ? "github" : reponse("alertes.moteur");
   const boite = creer("div", { class: "mode-emploi" });
   if (moteur === "google") {
     const feuille = lire("liens.feuille_de_cours");
     const ouvrir = feuille?.startsWith("https://docs.google.com/") ? creer("a", { href: feuille, target: "_blank", rel: "noopener" }, "ta feuille de cours") : "ta feuille de cours";
     const bouton = creer("button", { class: "principal", type: "button", onclick: () => copier(D.script_alertes, bouton) }, "Copier le script");
-    boite.append(creer("h3", {}, "Installer le script (une seule fois)"), creer("ol", {},
+    boite.append(creer("h3", {}, etat.mode === "local" ? "Le script, une fois ta newsletter installée" : "Installer le script (une seule fois)"), creer("ol", {},
       creer("li", {}, "Copie le script avec le bouton."),
       creer("li", {}, "Ouvre ", ouvrir, ", puis Extensions, Apps Script."),
       creer("li", {}, "Remplace le texte affiché par le script et enregistre."),
@@ -1100,9 +1108,9 @@ function dessinerModeEmploiAlertes() {
       creer("li", {}, "Un mail arrive aussitôt : il te dit que la surveillance est en route.")), bouton,
       creer("p", { class: "aide" }, "Les alertes partent de Google, donc de ton Gmail. Ton IA recopie tes réglages d'alerte dans la feuille à chaque newsletter : un changement fait ici est pris en compte à la suivante."));
   } else if (moteur === "github") {
-    boite.append(creer("h3", {}, "Avec GitHub Actions"),
-      creer("p", {}, "Le script tourne dans ta copie privée du projet. Après un changement ici, ouvre l'onglet Historique et suis « Si tu passes par GitHub »."),
-      creer("p", { class: "aide" }, "Le guide complet est dans ", creer("code", {}, "installation/4-mode-github.md"), "."));
+    boite.append(creer("h3", {}, "Avec GitHub"),
+      creer("p", {}, "Rien de plus à installer : ta copie privée regarde les cours aux heures choisies et t'écrit si besoin."),
+      creer("p", { class: "aide" }, "Un changement fait ici compte une fois tes réglages rangés de nouveau dans ta copie : onglet Installer, « Changer un réglage »."));
   } else {
     const passages = reponse("alertes.passages") * 5;
     boite.append(creer("h3", {}, "Avec ton IA"),
@@ -1118,10 +1126,7 @@ const editionsLues = new Map(); // jour -> texte, pour celles que la personne a 
 function dessinerHistorique() {
   const zone = $("envois");
   if (!etat.journal.length) {
-    const explication = etat.mode === "local"
-      ? "Cette page n'est pas reliée à ton IA : elle ne voit pas tes envois. Avec GitHub, ils sont notés dans mes-donnees/journal.json."
-      : "Chaque newsletter et chaque alerte envoyée apparaîtra ici, avec les liens des articles.";
-    remplir(zone, creer("div", { class: "vide" }, creer("b", {}, "Rien pour l'instant"), creer("p", {}, explication)));
+    remplir(zone, creer("div", { class: "vide" }, creer("b", {}, "Rien pour l'instant"), creer("p", {}, "Chaque newsletter et chaque alerte envoyée apparaîtra ici, avec les liens des articles.")));
     return;
   }
   remplir(zone, ...etat.journal.map((page) => {
@@ -1179,7 +1184,6 @@ async function copier(texte, bouton) {
 }
 $("copier-reglages").addEventListener("click", (e) => copier(JSON.stringify(reglagesComplets(), null, 2), e.target));
 $("copier-portefeuille").addEventListener("click", (e) => copier(JSON.stringify(etat.portefeuille, null, 2), e.target));
-$("copier-lignes-cours").addEventListener("click", (e) => copier(lignesPourLaFeuille(), e.target));
 
 // Les lignes à coller dans l'onglet « Cours » : nom, code, groupe, séparés par des tabulations.
 function lignesPourLaFeuille() {
@@ -1199,12 +1203,6 @@ function lignesPourLaFeuille() {
     }
   }
   return lignes.join("\n");
-}
-
-function dessinerPourGithub() {
-  $("pour-github").hidden = etat.mode !== "local";
-  const [heure, minute] = reponse("envoi.heure").split(":").map(Number);
-  $("ligne-horaire").textContent = `- cron: "${minute} ${heure} * * *"`;
 }
 
 function reglagesComplets() {
@@ -1304,7 +1302,7 @@ $("tout-effacer").addEventListener("click", async (e) => {
   if (Date.now() - confirmation > 6000) {
     confirmation = Date.now();
     e.target.textContent = "Cliquer encore pour confirmer";
-    $("retour-donnees").textContent = "Réglages, portefeuille et historique seront supprimés. Les mails s'arrêteront.";
+    $("retour-donnees").textContent = base ? "Réglages, portefeuille et historique seront supprimés. Les mails s'arrêteront." : "Tout ce que ce navigateur a gardé sera effacé. Une newsletter déjà installée continuera de partir.";
     setTimeout(() => { e.target.textContent = "Tout effacer"; }, 6000);
     return;
   }
@@ -1323,7 +1321,9 @@ $("tout-effacer").addEventListener("click", async (e) => {
       for (const chemin of ["reglages/actuels", "portefeuille/actuel", "portefeuille/versions", "portefeuille/en_attente", "echeances/actuelles", "systeme/etat", "systeme/demande", "systeme/code"]) await effacerDocument(chemin);
       for (const nom of ["editions", "journal", "versions", "paquets"]) await viderCollection(nom);
     } else {
-      for (const nom of [...Object.keys(documents), "portefeuille/versions"]) localStorage.removeItem(`mon-pea-${nom}`);
+      for (const nom of [...Object.keys(documents), "portefeuille/versions", "voie", "copie-github"]) localStorage.removeItem(`mon-pea-${nom}`);
+      Object.assign(depart, { voie: "", copie: "", publique: false, illisible: false });
+      $("copie-github").value = "";
     }
     etat.reglages = {};
     etat.portefeuille = { ...PORTEFEUILLE_VIDE };
@@ -1336,7 +1336,7 @@ $("tout-effacer").addEventListener("click", async (e) => {
     etat.annulations = [];
     editionsLues.clear();
     rafraichir();
-    $("retour-donnees").textContent = "Tout est effacé, et plus aucun mail ne partira. Tu peux aussi supprimer la tâche planifiée dans Claude, et ta feuille de cours dans Google Drive.";
+    $("retour-donnees").textContent = base ? "Tout est effacé, et plus aucun mail ne partira. Tu peux aussi supprimer la tâche planifiée dans Claude, et ta feuille de cours dans Google Drive." : "C'est effacé de ce navigateur.";
   } catch {
     $("retour-donnees").textContent = "L'effacement n'est pas terminé. Réessaie dans un instant : il reprendra où il s'est arrêté.";
   }
@@ -1349,6 +1349,7 @@ let ongletActif = "reglages";
 let ongletVoulu = ""; // demandé par l'adresse, à ouvrir dès que les réglages sont lus
 function ouvrir(nom) {
   if (["portefeuille", "alertes"].includes(nom) && !aUnPea()) nom = "reglages";
+  if (["historique", "installer"].includes(nom)) nom = etat.mode === "local" ? "installer" : "historique"; // l'un remplace l'autre
   ongletActif = nom;
   for (const vue of document.querySelectorAll(".vue")) vue.hidden = vue.id !== nom;
   for (const bouton of $("onglets").children) {
@@ -1359,6 +1360,7 @@ function ouvrir(nom) {
   $("voir-apercu").classList.toggle("visible", nom === "reglages");
   if (nom === "reglages") ajusterApercu();
   if (etat.repere) dessinerPortefeuille(); // le formulaire des repères suit l'onglet ouvert
+  if (etat.mode === "local") { dessinerLInstallation(); dessinerAvis(); } // « Installer » suit le portefeuille, et sa présentation s'efface
 }
 $("onglets").addEventListener("click", (e) => { const bouton = e.target.closest("button"); if (bouton) { ongletVoulu = ""; ouvrir(bouton.id.slice(7)); window.scrollTo({ top: Math.min(window.scrollY, $("entete").offsetHeight) }); } });
 $("onglets").addEventListener("keydown", (e) => {
@@ -1395,12 +1397,12 @@ function rafraichir() {
   dessinerCalendrier();
   dessinerModeEmploiAlertes();
   dessinerHistorique();
-  dessinerPourGithub();
+  dessinerLInstallation();
   dessinerLEnvoi();
   dessinerLaNouvelleVersion();
   dessinerLaSurveillance();
   $("ou-sont-mes-donnees").textContent = etat.mode === "local"
-    ? "Cette page n'est pas reliée à ton IA : tes réglages restent dans ce navigateur. Copie-les pour les donner à ton IA, ou à GitHub."
+    ? "Cette page n'est reliée à rien : ce que tu y mets reste dans ce navigateur."
     : "Elles sont dans cette page, sur ton compte Claude. Toi seul peux les lire, même si tu la partages.";
   dessinerAPropos();
 }
@@ -1516,7 +1518,7 @@ function passerEnLocal() {
   }
   try { etat.versions = JSON.parse(localStorage.getItem("mon-pea-portefeuille/versions"))?.versions ?? []; } catch { /* idem */ }
   montrerFacon(FACON_PREFEREE[reponse("pea.mode_saisie")]);
-  annoncer("Page non reliée à une IA : réglages gardés dans ce navigateur");
+  annoncer("Rien n'est envoyé");
   rafraichir();
   if (ongletVoulu) ouvrir(ongletVoulu);
   suivreLeMail();
@@ -1575,13 +1577,14 @@ installerLaLecture();
 for (const bouton of document.querySelectorAll("[data-geste]")) bouton.addEventListener("click", () => ouvrirLeGeste(bouton.dataset.geste));
 addEventListener("pagehide", seTaire);
 dessinerFaconCaptures();
+preparerLInstallation();
 rafraichir();
 
 function demarrer(brouillon) {
   if (brouillon.onglet) ouvrir(brouillon.onglet); else ouvrir("reglages");
   for (const [id, valeur] of Object.entries(brouillon.champs ?? {})) if ($(id)) $(id).value = valeur;
   if (brouillon.lecture) ouvrirLaLecture(brouillon.lecture);
-  lireLaCopieGithub();
+  lireLeDepart();
   lireLAdresse();
   window.addEventListener("hashchange", lireLAdresse);
   relier();

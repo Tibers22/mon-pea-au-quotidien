@@ -28,6 +28,7 @@ TITRE = re.compile(r"^## (\d+\.\d+\.\d+), (.+)$")
 A_REFAIRE = "À refaire après l'installation :"
 AVEC_L_IA = "Cette version s'installe avec ton IA."
 JAMAIS_TOUCHES = [".git", "mes-donnees", "sortie"]  # dans une copie sur GitHub
+SEULEMENT_DANS_LE_PROJET = ["tests.yml", "page-d-essai.yml"]  # ces automatisations ne servent pas dans une copie
 DOSSIERS_DU_PROGRAMME = ["assistant", "docs", "donnees", "exemples", "google-sheets", "installation", "moteur", "questionnaire", "redaction", "tableau-de-bord", "tests"]
 
 
@@ -185,7 +186,7 @@ def remplacer_le_programme(nouvelle, copie):
         gardes.add(relatif)
         cible = copie / relatif
         if relatif.parts[:2] == (".github", "workflows"):
-            if not meme_automatisation(source, cible):
+            if relatif.name not in SEULEMENT_DANS_LE_PROJET and not meme_automatisation(source, cible):
                 a_recopier.append(relatif.name)
             continue
         if relatif.parts[0] in JAMAIS_TOUCHES:

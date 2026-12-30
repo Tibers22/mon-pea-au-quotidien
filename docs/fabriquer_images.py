@@ -4,6 +4,8 @@
     python docs/fabriquer_images.py
 """
 
+import base64
+import html
 import importlib.util
 import io
 import json
@@ -16,7 +18,10 @@ from playwright.sync_api import sync_playwright
 DOSSIER = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(DOSSIER))
 
+from moteur import PAGE_D_ESSAI, VERSION  # noqa: E402
+from moteur.journal import journal_vide  # noqa: E402
 from moteur.mise_en_page import composer_newsletter  # noqa: E402
+from moteur.preparation import contenu_automatique  # noqa: E402
 from moteur.reglages import completer, ecrire_valeur  # noqa: E402
 from moteur.styles import creer_theme  # noqa: E402
 
@@ -40,6 +45,14 @@ LECTURE = {
         {"nom": "Orphée Luxe", "code": "EPA:ORPHE", "quantite": "14", "pru": "229,20", "cours": "212,50", "valeur": "2 975,00"},
     ],
 }
+
+# Ce que Google Actualités pourrait répondre : des titres et des journaux inventés.
+TITRES_INVENTES = [
+    ("Les marchés", [("La Bourse de Paris avance, portée par l'énergie", "La Cote du soir"), ("Taux directeur inchangé : ce que la banque centrale attend de 2027", "Le Journal des taux")]),
+    ("Valmont Énergie", [("Valmont Énergie relève sa prévision de bénéfice", "La Cote du soir")]),
+    ("Orphée Luxe", [("Orphée Luxe : les ventes en Asie reculent pour le deuxième trimestre", "L'Écho des enseignes")]),
+    ("Économie", [("L'inflation ralentit encore en zone euro", "Le Journal des taux")]),
+]
 
 
 def charger_constructeur():
@@ -93,13 +106,41 @@ def fabriquer_styles(navigateur):
     page.close()
 
 
+def police(fichier):
+    """Une police du tableau de bord, à mettre directement dans une page."""
+    contenu = (DOSSIER / "tableau-de-bord" / "polices" / fichier).read_bytes()
+    return "data:font/woff2;base64," + base64.b64encode(contenu).decode("ascii")
+
+
+def servir_les_polices(route):
+    """Les polices que la page demande à Google, prises dans le dépôt : les images sont les mêmes partout, même hors ligne."""
+    if "googleapis" not in route.request.url:
+        route.abort()
+        return
+    regles = ""
+    for famille, graisse, fichier in (("Libre Franklin", "100 900", "libre-franklin.woff2"), ("Spectral", "600", "spectral-600.woff2"), ("Spectral", "700", "spectral-700.woff2")):
+        regles += f'@font-face{{font-family:"{famille}";font-weight:{graisse};src:url({police(fichier)}) format("woff2")}}'
+    route.fulfill(body=regles, content_type="text/css", headers={"Access-Control-Allow-Origin": "*"})
+
+
+def ouvrir_le_tableau_de_bord(navigateur, base, hauteur, finesse, reponses=()):
+    """La page telle qu'elle est chez Claude, avec ces documents dans sa base."""
+    page = navigateur.new_page(viewport={"width": 1280, "height": hauteur}, device_scale_factor=finesse)
+    page.route("https://fonts.g*/**", servir_les_polices)
+    page.add_init_script(f"globalThis.CONTENU_INITIAL = {json.dumps(base)}; globalThis.REPONSES_DE_CLAUDE = {json.dumps(list(reponses))};")
+    page.add_init_script((DOSSIER / "tests" / "fausse_base.js").read_text(encoding="utf-8"))
+    page.goto((DOSSIER / "tableau-de-bord" / "index.html").as_uri())
+    page.wait_for_timeout(600)
+    return page
+
+
 def fabriquer_tableau_de_bord(navigateur):
     """Le tableau de bord, réglé pour quelqu'un qui a un PEA."""
-    page = navigateur.new_page(viewport={"width": 1280, "height": 860}, device_scale_factor=1.5)
-    page.goto((DOSSIER / "tableau-de-bord" / "index.html").as_uri())
-    page.locator('[data-question="pea.a_un_pea"] label:has-text("Oui")').click()
-    page.evaluate("() => window.scrollTo(0, 0)")
-    page.wait_for_timeout(1200)  # le temps d'enregistrer
+    base = {
+        "reglages/actuels": {"pea": {"a_un_pea": True}, "envoi": {"adresse": "camille@example.com"}},
+        "systeme/etat": {"newsletter_active": True, "tache": "tache", "cron": "57 6 * * 1-5", "version": f"v{VERSION}"},
+    }
+    page = ouvrir_le_tableau_de_bord(navigateur, base, 860, 1.5)
     page.screenshot(path=str(IMAGES / "tableau-de-bord.png"))
     annoncer(IMAGES / "tableau-de-bord.png")
     page.close()
@@ -107,12 +148,7 @@ def fabriquer_tableau_de_bord(navigateur):
 
 def fabriquer_lecture(navigateur):
     """Le tableau de bord vient de lire des captures, et il en manque une."""
-    page = navigateur.new_page(viewport={"width": 1280, "height": 1000}, device_scale_factor=2)
-    base = {"reglages/actuels": {"pea": {"a_un_pea": True}}}
-    page.add_init_script(f"globalThis.CONTENU_INITIAL = {json.dumps(base)}; globalThis.REPONSES_DE_CLAUDE = {json.dumps([LECTURE, LECTURE])};")
-    page.add_init_script((DOSSIER / "tests" / "fausse_base.js").read_text(encoding="utf-8"))
-    page.goto((DOSSIER / "tableau-de-bord" / "index.html").as_uri())
-    page.wait_for_timeout(300)
+    page = ouvrir_le_tableau_de_bord(navigateur, {"reglages/actuels": {"pea": {"a_un_pea": True}}}, 1000, 2, [LECTURE, LECTURE])
     page.click("#onglet-portefeuille")
     page.locator("#facons >> text=Captures d'écran").click()
     page.set_input_files("#captures", str(IMAGES / "styles.png"))  # n'importe quelle image : la réponse est écrite plus haut
@@ -188,6 +224,52 @@ def fabriquer_certains_jours(navigateur):
     annoncer(IMAGES / "certains-jours.png")
 
 
+def newsletter_sans_ia(constructeur):
+    """Celle que GitHub envoie : les mêmes chiffres, des titres de presse à la place des explications."""
+    reglages = completer({"pea": {"a_un_pea": True}})
+    donnees = constructeur.donnees_inventees(True, "quotidienne", reglages)
+    jour_ordinaire(donnees)
+    donnees.update({"sans_ia": True, "astuce": None, "lien_ecouter": "", "echeances": [], "boite_relue": False, "source_des_cours": "Yahoo Finance"})
+    donnees["lien_tableau_de_bord"] = PAGE_D_ESSAI
+    titres = []
+    for sujet, articles in TITRES_INVENTES:
+        groupe = []
+        for titre, source in articles:
+            groupe.append({"titre": titre, "url": "https://example.com", "source": source, "date": "2026-12-22"})
+        titres.append({"sujet": sujet, "titres": groupe})
+    return composer_newsletter(creer_theme(reglages), donnees, contenu_automatique(donnees, titres, journal_vide()))
+
+
+def fabriquer_sans_ia(navigateur):
+    """La newsletter sans IA, en entier."""
+    page = navigateur.new_page(viewport={"width": LARGEUR_D_UNE_COLONNE, "height": 900}, device_scale_factor=2)
+    page.set_content(newsletter_sans_ia(charger_constructeur()))
+    page.screenshot(path=str(IMAGES / "sans-ia.png"), full_page=True)
+    annoncer(IMAGES / "sans-ia.png")
+    page.close()
+
+
+def fabriquer_partage(navigateur):
+    """L'image que montrent les réseaux sociaux quand quelqu'un partage la page d'essai."""
+    mail = html.escape(newsletter(charger_constructeur(), "lettre", "bleu_nuit", "clair"), quote=True)
+    page = navigateur.new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=1)
+    page.set_content(f"""<style>
+        @font-face{{font-family:Titres;src:url({police("spectral-700.woff2")})}}
+        @font-face{{font-family:Texte;src:url({police("libre-franklin.woff2")});font-weight:100 900}}
+        body{{margin:0;width:1200px;height:630px;overflow:hidden;background:#16284F;color:#fff;font-family:Texte}}
+        div{{position:absolute;left:72px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center;gap:26px}}
+        h1{{margin:0;font:700 76px/1.02 Titres;letter-spacing:-.015em}}
+        p{{margin:0;font-size:29px;line-height:1.36;color:#ffffffe0}}
+        p+p{{font-size:23px;color:#ffffffb8}}
+        iframe{{position:absolute;left:668px;top:56px;width:640px;height:900px;border:0;background:#fff;border-radius:6px 0 0 0}}
+        </style><div><h1>Mon PEA au quotidien</h1><p>Une newsletter de Bourse écrite chaque matin à partir de ton PEA.</p><p>Gratuite, avec Claude, avec ChatGPT ou sans IA.</p></div>
+        <iframe srcdoc="{mail}"></iframe>""")
+    page.wait_for_timeout(500)
+    page.screenshot(path=str(IMAGES / "partage.png"))
+    annoncer(IMAGES / "partage.png")
+    page.close()
+
+
 if __name__ == "__main__":
     IMAGES.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as outils:
@@ -197,4 +279,6 @@ if __name__ == "__main__":
         fabriquer_lecture(chrome)
         fabriquer_rappel(chrome)
         fabriquer_certains_jours(chrome)
+        fabriquer_sans_ia(chrome)
+        fabriquer_partage(chrome)
         chrome.close()

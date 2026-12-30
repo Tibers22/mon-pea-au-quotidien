@@ -346,11 +346,12 @@ def donnees_de_la_page():
 def assembler():
     """Remplit le modèle avec le style, les données et les scripts."""
     page = (DOSSIER / "modele.html").read_text(encoding="utf-8")
+    page = page.replace("« ", "«\u00a0").replace(" »", "\u00a0»")  # un guillemet ne reste pas seul en bout de ligne
     morceaux = {
         "/*STYLE*/": (DOSSIER / "style.css").read_text(encoding="utf-8"),
         "/*DONNEES*/": en_json_pour_page(donnees_de_la_page()),
     }
-    for nom in ("portefeuille", "controle", "operations", "calendrier", "apparence", "lecture", "gestes", "voix", "branchements", "page"):
+    for nom in ("portefeuille", "controle", "operations", "calendrier", "apparence", "lecture", "gestes", "voix", "branchements", "installer", "page"):
         morceaux[f"/*{nom.upper()}*/"] = (DOSSIER / f"{nom}.js").read_text(encoding="utf-8")
     for repere, contenu in morceaux.items():
         if page.count(repere) != 1:

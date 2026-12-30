@@ -1,0 +1,40 @@
+# La page d'essai : la page des réglages, ouverte à tout le monde et reliée à rien.
+# Elle ne part que du projet d'origine, jamais d'une copie.
+name: Page d'essai
+
+on:
+  push:
+    branches: [main]
+    paths: [tableau-de-bord/**, docs/images/partage.png, moteur/__init__.py, .github/workflows/page-d-essai.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: page-d-essai
+
+jobs:
+  deposer:
+    if: github.repository == 'Tibers22/mon-pea-au-quotidien'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.depot.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: python3 tableau-de-bord/fabriquer_le_site.py "$RUNNER_TEMP/site"
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+      - id: depot
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

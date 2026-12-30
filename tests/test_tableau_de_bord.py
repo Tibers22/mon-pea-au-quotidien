@@ -38,6 +38,8 @@ def ouvrir(navigateur, contenu=None, reliee=True, largeur=1280, hauteur=900, ava
     if reliee:
         page.add_init_script(f"globalThis.CONTENU_INITIAL = {json.dumps(contenu or {})};{avant}")
         page.add_init_script(FAUSSE_BASE)
+    elif avant:
+        page.add_init_script(avant)
     if LECTEUR_EXCEL:
         entetes = {"Access-Control-Allow-Origin": "*", "Content-Type": "text/javascript"}
         page.route("**/xlsx.full.min.js", lambda route: route.fulfill(path=LECTEUR_EXCEL, headers=entetes))
@@ -480,29 +482,6 @@ def test_hors_de_claude_les_reglages_restent_dans_le_navigateur(navigateur):
     page.reload()
     page.wait_for_timeout(300)
     assert page.locator("#onglet-portefeuille").is_visible()
-
-
-def test_l_aide_pour_github_n_apparait_que_hors_de_claude(navigateur):
-    page = ouvrir(navigateur, {"reglages/actuels": {"pea": {"a_un_pea": True}}})
-    page.click("#onglet-historique")
-    assert page.locator("#pour-github").is_hidden()
-
-    page = ouvrir(navigateur, reliee=False)
-    page.evaluate("""() => { navigator.clipboard.writeText = async (texte) => { globalThis.COPIE = texte; }; }""")
-    page.locator('[data-question="pea.a_un_pea"] label:has-text("Oui")').click()
-    page.click("#onglet-portefeuille")
-    page.click("text=Voir avec un exemple")
-    page.click("#onglet-historique")
-    assert page.inner_text("#ligne-horaire") == '- cron: "15 7 * * *"'
-    page.click("#copier-lignes-cours")
-    page.wait_for_function("() => globalThis.COPIE")
-    lignes = page.evaluate("() => COPIE").split("\n")
-    assert lignes[1] == "TotalEnergies\tEPA:TTE\tportefeuille"
-    page.evaluate("() => { globalThis.COPIE = ''; }")
-    page.click("#copier-reglages")
-    page.wait_for_function("() => globalThis.COPIE")
-    assert json.loads(page.evaluate("() => COPIE"))["pea"]["a_un_pea"] is True
-    assert page.erreurs == []
 
 
 @pytest.mark.parametrize("largeur", [360, 400, 720, 1024, 1440])

@@ -22,7 +22,7 @@ Quelqu'un t'a donné le lien de ce dépôt et t'a demandé de lui installer sa n
 | Une autre IA | Le plus proche des deux | Des tâches programmées, la recherche web, l'envoi de mail et un endroit où garder un fichier |
 | N'importe laquelle, sans tout ça | `installation/4-mode-github.md` | Un compte GitHub gratuit. Le programme tourne alors sans IA : des chiffres et des titres de presse, sans explication |
 
-Dans le dernier cas, tu restes utile : tu poses les questions, tu lis les captures d'écran de la personne et tu lui prépares les fichiers à déposer.
+Dans le dernier cas, envoie la personne sur https://tibers22.github.io/mon-pea-au-quotidien/#installer, « sans IA, avec GitHub » : la page la guide en quatre étapes et copie les fichiers pour elle. Tu restes utile pour lire ses captures d'écran et préparer `portefeuille.json`.
 
 Avec Claude et ChatGPT, la newsletter part du Gmail de la personne. Elle peut arriver à une autre de ses adresses, mais tu ne verras alors pas ses réponses : écris `"installation": {"autre_boite": true}` dans ses réglages, et le mail ne lui proposera pas de répondre. Si elle n'a pas Gmail ou ne veut pas le relier, il reste le mode GitHub, qui sait aussi envoyer avec une autre messagerie, Resend ou Brevo.
 
@@ -30,11 +30,13 @@ S'il manque un connecteur, aide-la à le relier maintenant, avant les questions.
 
 ## Étape 2. Pose les questions
 
-Toutes les questions sont dans `questionnaire/questions.json`. Pose celles dont `moment` vaut `installation`, dans cet ordre, en trois messages au plus. Utilise des boutons si ton interface en propose. Dis chaque fois le choix par défaut, et accepte « comme tu veux ».
+**Elle arrive de la page d'essai ?** Sa demande contient alors des réglages entre accolades. Garde-les tels quels et ne repose aucune question sur le style, la lecture, les sujets, les rubriques ou les horaires : elle a tout vu sur cette page, et ce qui n'est pas dans la liste lui convient comme proposé. Demande seulement ce qui manque (son adresse et, si elle a un PEA, comment te le donner), puis résume et demande : « On garde ça ? » Si elle colle ensuite un texte qui contient `"sauvegarde_du"`, ce sont ses réglages complets et son portefeuille : écris la partie entre accolades dans un fichier et lance `python newsletter.py importer FICHIER`.
+
+Sinon, toutes les questions sont dans `questionnaire/questions.json`. Pose celles dont `moment` vaut `installation`, dans cet ordre, en trois messages au plus. Utilise des boutons si ton interface en propose. Dis chaque fois le choix par défaut, et accepte « comme tu veux ».
 
 **Premier message, pour tout le monde**
 1. À quelle adresse l'envoyer (`envoi.adresse`). La question `envoi.mode` ne concerne que le mode GitHub : ne la pose pas avec Claude ou ChatGPT.
-2. Le style (`apparence.style`). Montre les images de `docs/images/` si tu peux.
+2. Le style (`apparence.style`). Montre les images de `docs/images/` si tu peux, ou propose la page d'essai, où l'aperçu change en direct : https://tibers22.github.io/mon-pea-au-quotidien/
 3. La couleur et la mise en page (`apparence.couleur`, `apparence.mise_en_page`).
 4. Le temps de lecture (`lecture.duree`).
 5. A-t-elle un PEA ? (`pea.a_un_pea`)

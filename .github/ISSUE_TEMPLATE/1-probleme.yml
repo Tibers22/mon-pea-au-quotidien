@@ -32,4 +32,4 @@ body:
     id: version
     attributes:
       label: La version
-      description: Elle est écrite en bas de l'onglet Historique de ta page. Sinon, laisse vide.
+      description: Elle est écrite en bas de l'onglet Historique de ta page, ou de l'onglet Installer sur la page d'essai. Sinon, laisse vide.

@@ -10,7 +10,7 @@ Les cours viennent d'une feuille Google Sheets qui les demande à Google Finance
 
 1. Télécharge [`google-sheets/feuille-de-cours.xlsx`](../google-sheets/feuille-de-cours.xlsx) et dépose-le dans [Google Drive](https://drive.google.com).
 2. Ouvre-le, puis Fichier, « Enregistrer au format Google Sheets ». Les cours se remplissent en quelques secondes.
-3. Dans l'onglet « Cours », remplis les cases jaunes à partir de la ligne 10 : le nom, le code, et le groupe (`portefeuille`, `suivi`, ou `comparaison` pour l'indice auquel tu compares ton PEA). Une valeur cotée dans une autre monnaie demande une ligne de plus, pour le taux de change : `CURRENCY:DKKEUR`, groupe `change`, pour des couronnes danoises. Le tableau de bord te donne toutes ces lignes à copier (onglet Historique).
+3. Dans l'onglet « Cours », remplis les cases jaunes à partir de la ligne 10 : le nom, le code, et le groupe (`portefeuille`, `suivi`, ou `comparaison` pour l'indice auquel tu compares ton PEA). Une valeur cotée dans une autre monnaie demande une ligne de plus, pour le taux de change : `CURRENCY:DKKEUR`, groupe `change`, pour des couronnes danoises. L'onglet Installer de la [page des réglages](https://tibers22.github.io/mon-pea-au-quotidien/#installer) te donne toutes ces lignes à copier.
 
 Les cours ont un différé qui peut atteindre vingt minutes. Un cours introuvable affiche « n/d » : vérifie le code. La feuille ne reçoit rien des Bourses d'Oslo, de Prague, de Budapest, de Dublin et d'Athènes : pour une valeur cotée là-bas, prends la cotation de Francfort, en euros, quand elle existe (`FRA:DNQ` pour Equinor).
 
@@ -31,7 +31,7 @@ Trois moyens de surveiller :
 | | Crédit d'IA | À installer |
 |---|---|---|
 | **Un script Google** (conseillé) | Aucun | Un copier-coller, une fois |
-| **GitHub Actions** | Aucun | Rien de plus si tu es déjà en mode GitHub |
+| **GitHub** | Aucun | Rien, si tu es en mode GitHub : c'est réglé d'office |
 | **Ton IA** | Un peu à chaque passage | Rien |
 
 Une alerte ne part que si le cours date du jour et de moins de deux heures, et une seule fois par valeur et par jour. Au-delà de 30 % de variation, le script se tait : c'est presque toujours une division du titre ou une erreur de cours.

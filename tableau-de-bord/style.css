@@ -250,7 +250,7 @@ code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
 
 .mode-emploi label{display:block;font-size:14px;font-weight:600}
 .mode-emploi a,#nouvelle-version a:not(.bouton){color:var(--vive)}
-.a-copier{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.a-copier{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 8px;max-width:100%}
 
 /* ---------- la tâche planifiée, l'envoi, une nouvelle version */
 #branchement{display:grid;gap:14px;margin-top:28px}
@@ -262,6 +262,23 @@ a.bouton{display:inline-grid;place-items:center;min-height:44px;padding:9px 18px
 #nouvelle-version{background:var(--panneau);border-bottom:1px solid var(--trait);border-left:6px solid var(--vive);padding:22px var(--bord);display:grid;gap:12px;justify-items:start}
 #nouvelle-version ul{padding-left:20px;display:grid;gap:4px;max-width:70ch}
 #surveillance{background:var(--panneau);border-radius:10px;padding:16px 18px;display:grid;gap:8px;justify-items:start}
+
+/* ---------- installer, hors de Claude */
+#installer h2+.chapo{margin-top:8px}
+.etapes>li>label{font-size:14px;font-weight:600}
+#voie-ia>*+*,#voie-github>*+*{margin-top:18px}
+.etapes{list-style:none;padding:0;counter-reset:etape;display:grid;gap:30px}
+.etapes>li{counter-increment:etape;position:relative;padding-left:52px;display:grid;gap:12px;justify-items:start}
+.etapes>li>*{max-width:100%}
+.etapes>li::before{content:counter(etape);position:absolute;left:0;top:-5px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--principale);color:#fff;border:1px solid light-dark(transparent,var(--vive-nuit));font:700 17px/1 var(--titres)}
+.etapes form,.etapes>li>div,.etapes>li>input{width:100%}
+.etapes .erreur:empty{display:none}
+#portefeuille-rempli>*+*,#portefeuille-vide>*+*{margin-top:12px}
+.aide a,#voie-github a:not(.bouton){color:var(--vive)}
+#voie-github a:not([href],.bouton){color:inherit;text-decoration:none}
+a.bouton:not([href]){opacity:.55}
+.mode-emploi ul{padding-left:20px;display:grid;gap:10px}
+a.lien{display:inline-grid;align-items:center;min-height:44px}
 
 #voir-apercu{display:none}
 dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--principale)}

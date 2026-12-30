@@ -38,6 +38,7 @@
     <button role="tab" id="onglet-portefeuille" aria-controls="portefeuille" aria-selected="false" data-pea>Portefeuille</button>
     <button role="tab" id="onglet-alertes" aria-controls="alertes" aria-selected="false" data-pea>Alertes</button>
     <button role="tab" id="onglet-historique" aria-controls="historique" aria-selected="false">Historique</button>
+    <button role="tab" id="onglet-installer" aria-controls="installer" aria-selected="false" hidden>Installer</button>
   </div>
   <div id="etat"><span id="texte-etat" role="status">Chargement…</span><button id="annuler" class="lien" hidden>Annuler</button></div>
 </nav>
@@ -194,7 +195,7 @@
         <div id="lecteur-voix" hidden></div>
         <div id="envois"></div>
       </div>
-      <div class="cote">
+      <div class="cote" id="mes-donnees">
         <h3>Tes données</h3>
         <p id="ou-sont-mes-donnees"></p>
         <p class="boutons">
@@ -210,18 +211,70 @@
           <button id="reprendre-reglages" class="secondaire">Reprendre</button>
           <p id="retour-reprise" class="aide" role="status"></p>
         </details>
-        <div id="pour-github" class="mode-emploi" hidden>
-          <h3>Si tu passes par GitHub</h3>
-          <ol>
-            <li>Colle tes réglages dans <code>mes-donnees/reglages.json</code>.</li>
-            <li data-pea>Colle ton portefeuille dans <code>mes-donnees/portefeuille.json</code>, ou dépose le fichier de ton courtier dans <code>mes-donnees</code>. Un seul des deux.</li>
-            <li>Pour changer l'heure d'envoi, mets cette ligne dans <code>.github/workflows/newsletter.yml</code> :<br><code id="ligne-horaire"></code></li>
-            <li data-pea>Copie les lignes ci-dessous et colle-les dans ta feuille de cours, à partir de la case A10 de l'onglet «&nbsp;Cours&nbsp;».</li>
-          </ol>
-          <p data-pea><button id="copier-lignes-cours" class="secondaire">Copier mes lignes de cours</button></p>
-          <p class="aide">L'aperçu montre la version écrite par une IA. Sans elle, les actualités sont remplacées par des titres de presse avec leur lien.</p>
-        </div>
         <p id="a-propos" class="aide"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="installer" class="vue" role="tabpanel" aria-labelledby="onglet-installer" hidden>
+    <div class="deux">
+      <div>
+        <h2>Installer ta newsletter</h2>
+        <p class="chapo">Tes réglages sont prêts. Il reste une question : qui l'écrit ?</p>
+        <form id="voies" onsubmit="return false"></form>
+
+        <div id="voie-ia" hidden></div>
+
+        <div id="voie-github" hidden>
+          <p>GitHub est un site gratuit qui garde des programmes et sait les lancer à heure fixe. Tu y crées une copie privée de ce projet et tu y ranges tes réglages. Chaque heure, une machine de GitHub regarde si c'est le moment. Si oui, elle fabrique ton mail et te l'envoie depuis ta propre boîte. Ton ordinateur peut rester éteint.</p>
+          <p class="aide">Compte dix minutes, une seule fois. <a data-projet="/blob/main/docs/images/sans-ia.png" target="_blank" rel="noopener">Voir une newsletter sans IA</a></p>
+          <ol class="etapes">
+            <li>
+              <h3>Crée ta copie</h3>
+              <p>Le bouton ouvre GitHub sur un écran déjà rempli. Crée un compte si tu n'en as pas, vérifie que « Private » est choisi, puis clique sur « Create repository ».</p>
+              <div class="boutons"><a class="bouton" id="creer-la-copie" target="_blank" rel="noopener">Créer ma copie privée</a></div>
+              <label for="copie-github">Écris ensuite ton nom d'utilisateur GitHub, ou colle l'adresse de ta copie</label>
+              <input type="text" id="copie-github" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="camille">
+              <p id="etat-de-la-copie" class="aide" role="status"></p>
+            </li>
+            <li>
+              <h3>Donne-lui de quoi t'écrire</h3>
+              <label for="adresse-github">Ton adresse mail</label>
+              <input type="email" id="adresse-github" autocomplete="email" placeholder="prenom@example.com">
+              <p id="erreur-adresse-github" class="erreur" role="alert"></p>
+              <form id="questions-envoi" onsubmit="return false"></form>
+              <div id="cle-d-envoi"></div>
+            </li>
+            <li data-pea>
+              <h3>Range ton portefeuille</h3>
+              <div id="portefeuille-rempli">
+                <p>Le bouton copie ton portefeuille et ouvre GitHub, où il ne reste qu'à le coller.</p>
+                <div class="boutons"><a class="bouton" data-ranger="portefeuille" data-github="/new/main/mes-donnees?filename=portefeuille.json" target="_blank" rel="noopener">Copier mon portefeuille et ouvrir GitHub</a></div>
+              </div>
+              <div id="portefeuille-vide">
+                <p>Écris-le d'abord dans l'onglet Portefeuille, puis reviens ici. Tu as un fichier de ton courtier ? Renomme-le <code>portefeuille.xlsx</code> (ou <code>.xls</code>, <code>.csv</code>) et <a data-github="/upload/main/mes-donnees" target="_blank" rel="noopener">dépose-le dans ta copie</a>.</p>
+                <div class="boutons"><button type="button" id="vers-le-portefeuille" class="secondaire">Aller à l'onglet Portefeuille</button></div>
+              </div>
+            </li>
+            <li>
+              <h3>Range tes réglages</h3>
+              <p>Même geste. Dès que c'est fait, un mail de test part, suivi de ta première newsletter. Compte trois minutes.</p>
+              <div class="boutons"><a class="bouton" data-ranger="reglages" data-github="/new/main/mes-donnees?filename=reglages.json" target="_blank" rel="noopener">Copier mes réglages et ouvrir GitHub</a></div>
+              <p class="aide">Rien reçu ? <a data-github="/actions/workflows/newsletter.yml" target="_blank" rel="noopener">Regarde ce que dit GitHub</a> : ouvre la ligne en rouge, l'explication est en français. Corrige, puis relance avec « Run workflow ».</p>
+            </li>
+          </ol>
+          <div class="mode-emploi">
+            <h3>Et ensuite</h3>
+            <ul>
+              <li><b>Changer un réglage, même l'heure.</b> Change-le sur cette page, puis <a data-ranger="reglages" data-github="/edit/main/mes-donnees/reglages.json" target="_blank" rel="noopener">copie tes réglages et remplace les anciens</a>. Un mail de test te confirme le changement. Sur un autre appareil, commence par « Reprendre des réglages copiés » avec le contenu de ton fichier.</li>
+              <li data-pea><b>Noter un achat ou une vente.</b> <a data-github="/actions/workflows/operation.yml" target="_blank" rel="noopener">Ouvre ce formulaire</a>, « Run workflow », remplis et valide.</li>
+              <li><b>Avoir des cours plus sûrs.</b> Ils viennent de Yahoo Finance, qui refuse parfois de répondre. Une <a data-projet="/blob/main/installation/4-mode-github.md#des-cours-plus-sûrs" target="_blank" rel="noopener">feuille Google</a> les remplace. <button type="button" id="copier-lignes-cours" class="lien" data-pea>Copier les lignes à y mettre</button></li>
+              <li><b>Tout arrêter.</b> <a data-github="/settings" target="_blank" rel="noopener">Supprime ta copie</a>, tout en bas de ses réglages.</li>
+            </ul>
+            <p class="aide">Tout est aussi dans le <a data-projet="/blob/main/installation/4-mode-github.md" target="_blank" rel="noopener">guide complet</a>.</p>
+          </div>
+          <p id="retour-github" class="conclusion" role="status"></p>
+        </div>
       </div>
     </div>
   </section>
@@ -242,6 +295,7 @@
 /*GESTES*/
 /*VOIX*/
 /*BRANCHEMENTS*/
+/*INSTALLER*/
 /*PAGE*/
 }
 </script>

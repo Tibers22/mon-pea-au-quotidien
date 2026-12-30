@@ -1,7 +1,6 @@
 """Les boutons du tableau de bord reliés à Claude, dans un vrai navigateur, avec de faux connecteurs."""
 
 import json
-import re
 import shutil
 import subprocess
 
@@ -343,7 +342,7 @@ def test_les_versions_se_comparent_pareil_des_deux_cotes():
     assert json.loads(resultat.stdout) == [True, False, False, True, False]
 
 
-# ------------------------------------------------------ les alertes, et le mode GitHub
+# ---------------------------------------------------------------- les alertes, la version
 
 LIGNES = {"portefeuille/actuel": {"lignes": [{"nom": "Air Liquide", "code": "EPA:AI", "quantite": 5, "pru": 170}], "date_maj": "2026-12-23", "origine": "main"}}
 
@@ -358,24 +357,6 @@ LIGNES = {"portefeuille/actuel": {"lignes": [{"nom": "Air Liquide", "code": "EPA
 def test_l_onglet_alertes_dit_si_quelqu_un_surveille(navigateur, autres, attendu):  # noqa: F811
     page = ouvrir(navigateur, {**installation(), **autres}, avant=HEURE_FIXE, adresse="#alertes")
     assert attendu in page.inner_text("#surveillance").replace("\u00a0", " ")
-    assert page.erreurs == []
-
-
-def test_le_guide_d_envoi_du_mode_github(navigateur):  # noqa: F811
-    page = ouvrir(navigateur, reliee=False)
-    zone = page.locator("#branchement")
-    assert "MAIL_MOT_DE_PASSE" in zone.inner_text() and "mot de passe d'application" in zone.inner_text()
-    page.fill("#copie-github", " https://github.com/camille/ma-newsletter/tree/main ")
-    page.locator("#copie-github").press("Tab")
-    liens = zone.locator("a").evaluate_all("(tous) => tous.map((lien) => lien.href)")
-    assert "https://github.com/camille/ma-newsletter/settings/secrets/actions/new" in liens
-    assert "https://github.com/camille/ma-newsletter/actions/workflows/newsletter.yml" in liens
-    page.locator('[id="envoi.mode-resend"]').check(force=True)
-    assert "RESEND_CLE" in zone.inner_text() and "https://resend.com/api-keys" in zone.locator("a").evaluate_all("(tous) => tous.map((lien) => lien.href)")
-    page.locator('[id="envoi.mode-brevo"]').check(force=True)
-    assert "BREVO_CLE" in zone.inner_text() and "BREVO_EXPEDITEUR" in zone.inner_text()
-    for lien in zone.locator("a").all():
-        assert re.match(r"https://", lien.get_attribute("href")) and lien.get_attribute("rel") == "noopener"
     assert page.erreurs == []
 
 

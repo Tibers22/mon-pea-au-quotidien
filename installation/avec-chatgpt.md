@@ -17,8 +17,8 @@ Avec une offre gratuite, les tâches n'ont pas d'heure précise et Work n'est pa
 | | Ici |
 |---|---|
 | Où sont les données | Un seul fichier, `mon-pea-donnees.json`, dans un dossier « Mon PEA au quotidien » de la bibliothèque |
-| Régler quelque chose | En te le demandant. Il n'y a pas de tableau de bord relié |
-| Voir les styles avant de choisir | Les images de `docs/images/`, ou `tableau-de-bord/index.html` ouvert sur l'ordinateur de la personne, puis « Copier mes réglages » |
+| Régler quelque chose | En te le demandant. Il n'y a pas de tableau de bord relié. La personne peut aussi repasser par la page d'essai et te coller ce que donne « Copier mes réglages » : garde alors ce que tu sais de plus récent, et dis ce que tu changes |
+| Voir les styles avant de choisir | La page d'essai, https://tibers22.github.io/mon-pea-au-quotidien/, où l'aperçu change en direct. Son onglet Installer prépare la demande à t'envoyer, avec les réglages choisis |
 | Donner des captures, noter un achat | Dans une conversation avec toi |
 | Écouter la newsletter | Pas de lien « Écouter ». Un téléphone sait lire un mail à voix haute, dans ses réglages d'accessibilité |
 | Les boutons des mails | Ils préparent un mail que la personne s'envoie, et que ta tâche lit le lendemain |
@@ -27,7 +27,7 @@ Avec une offre gratuite, les tâches n'ont pas d'heure précise et Work n'est pa
 ## Installer
 
 1. **Le programme.** Dans une tâche Work, lance les commandes de l'étape 3 d'`AGENTS.md`, et note ce que répond `git rev-parse HEAD`. Si `git clone` échoue faute d'accès à Internet, dis-le et demande à la personne de recommencer dans Work.
-2. **Les cours.** `pip install -r requirements-yahoo.txt`, puis `python newsletter.py preparer --forcer` : la commande dit combien de cours elle a trouvés. Si Yahoo refuse, suis « Les cours » dans `installation/4-mode-github.md` : la feuille publiée en CSV marche ici aussi, avec son adresse dans `liens.feuille_de_cours`.
+2. **Les cours.** `pip install -r requirements-yahoo.txt`, puis `python newsletter.py preparer --forcer` : la commande dit combien de cours elle a trouvés. Si Yahoo refuse, suis « Des cours plus sûrs » dans `installation/4-mode-github.md` : la feuille publiée en CSV marche ici aussi, avec son adresse dans `liens.feuille_de_cours`.
 3. **La mémoire.** `python newsletter.py sauvegarder`, puis enregistre `sortie/mon-pea-donnees.json` dans la bibliothèque, dossier « Mon PEA au quotidien ». Rouvre-le aussitôt et vérifie sa date (`sauvegarde_du`) : c'est la preuve que la tâche le retrouvera.
 4. **Le mail de test.** Envoie `sortie/test.html` avec le plugin Gmail, comme corps HTML. S'il n'accepte que du texte, envoie `sortie/test.txt` et dis franchement à la personne qu'elle recevra une version sans mise en page. Elle peut alors préférer Claude ou le mode GitHub, qui gardent la mise en page.
 5. **L'autorisation d'envoyer.** Avec « Always ask », la tâche attendra un accord chaque matin. « Allow all actions », pour Gmail seulement, la laisse envoyer sans demander, mais ce droit vaut pour tous les envois de mails, pas seulement celui-ci. Explique les deux et laisse la personne choisir. Même ainsi, un contrôle de sécurité d'OpenAI peut bloquer un envoi.

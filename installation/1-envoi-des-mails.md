@@ -19,7 +19,7 @@ Une newsletter et quelques alertes font moins de cinq mails par jour. Les trois 
 
 **Une règle pour tous** : une clé ou un mot de passe se range dans les secrets de ta copie sur GitHub (`Settings`, `Secrets and variables`, `Actions`), jamais dans une conversation ni dans un fichier.
 
-La page des réglages affiche ces étapes avec les liens et des boutons pour copier chaque nom : partie « Recevoir les mails ».
+La [page des réglages](https://tibers22.github.io/mon-pea-au-quotidien/#installer) affiche ces étapes avec les liens et des boutons pour copier chaque nom : onglet Installer, « sans IA, avec GitHub ».
 
 ### Ta messagerie
 

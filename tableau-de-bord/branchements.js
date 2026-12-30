@@ -1,6 +1,6 @@
 // Ce que la page fait avec les connecteurs de Claude : la tâche planifiée, un mail de test, une nouvelle version.
 // Chaque appel suit un clic, ou un réglage que la personne vient de changer. Rien ne se passe tout seul.
-// Sans Claude (mode GitHub), la page n'est reliée à rien : elle guide pas à pas, voir « guideDEnvoi ».
+// Hors de Claude, la page n'est reliée à rien : voir installer.js.
 
 const TACHES = "Claude Code Remote"; // le connecteur des tâches planifiées de Claude
 const CONNECTEURS_DE_CLAUDE = "https://claude.ai/customize/connectors";
@@ -200,7 +200,11 @@ function dessinerLEnvoi() {
   const zone = $("branchement");
   zone.hidden = etat.mode === "attente";
   if (zone.hidden) return;
-  if (etat.mode === "local") { remplirEnGardantLaPlace(zone, guideDEnvoi(reponse("envoi.mode"))); return; }
+  if (etat.mode === "local") {
+    remplirEnGardantLaPlace(zone, creer("div", { class: "mode-emploi" }, creer("p", {}, "Quand tes réglages te conviennent, installe ta newsletter : avec Claude, avec ChatGPT, ou sans IA."),
+      creer("div", { class: "boutons" }, creer("button", { type: "button", id: "aller-installer", class: "secondaire", onclick: () => { ouvrir("installer"); window.scrollTo({ top: 0 }); } }, "Installer"))));
+    return;
+  }
   const occupe = Boolean(branchement.occupe);
   const adresse = reponse("envoi.adresse");
   const bouton = (id, texte, action, classe = "secondaire", coupe = false) => creer("button", { type: "button", id, class: classe, disabled: occupe || coupe, onclick: action }, texte);
@@ -231,51 +235,6 @@ function blocDeLaTache(bouton) {
 }
 
 const dansCombien = (date, aujourdhui) => (date === aujourdhui ? "aujourd'hui" : date === plusJours(aujourdhui, 1) ? `demain, ${dateLongue(date)}` : dateLongue(date));
-
-// ---------------------------------------------- le guide d'envoi du mode GitHub, étape par étape
-
-let copieGithub = ""; // l'adresse de la copie privée, pour ouvrir les bons écrans du premier coup
-function lireLaCopieGithub() {
-  try { copieGithub = localStorage.getItem("mon-pea-copie-github") ?? ""; } catch { /* rien n'est gardé ici */ }
-}
-function garderLaCopieGithub(texte) {
-  copieGithub = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+/.exec(texte.trim())?.[0] ?? "";
-  try { localStorage.setItem("mon-pea-copie-github", copieGithub); } catch { /* rien n'est gardé ici */ }
-  dessinerLEnvoi();
-}
-
-function guideDEnvoi(mode) {
-  const lien = (href, texte) => creer("a", { href, target: "_blank", rel: "noopener" }, texte);
-  const aCopier = (texte) => creer("span", { class: "a-copier" }, creer("code", {}, texte), creer("button", { type: "button", class: "lien", "aria-label": `Copier ${texte}`, onclick: (e) => copier(texte, e.target) }, "Copier"));
-  const etape = (...morceaux) => creer("li", {}, ...morceaux);
-  const versSecrets = () => (copieGithub ? lien(`${copieGithub}/settings/secrets/actions/new`, "ajoute un secret") : "ajoute un secret (Settings, Secrets and variables, Actions, New repository secret)");
-  const secret = (nom, valeur) => etape("Dans ta copie sur GitHub, ", versSecrets(), ". Nom : ", aCopier(nom), `. Valeur : ${valeur}.`);
-  const essai = etape("Envoie un mail de test : ", copieGithub ? lien(`${copieGithub}/actions/workflows/newsletter.yml`, "ouvre « Newsletter »") : "onglet Actions, « Newsletter »", ", « Run workflow », choisis « test » et valide. Il arrive en deux minutes environ. Si l'étape passe au rouge, ouvre-la : l'erreur est écrite en français.");
-  const guides = {
-    mail_perso: ["Avec ta messagerie", [
-      etape("Sur ton ", lien("https://myaccount.google.com/security", "compte Google"), ", active la validation en deux étapes."),
-      etape("Crée un ", lien("https://myaccount.google.com/apppasswords", "mot de passe d'application"), " nommé ", aCopier("Mon PEA au quotidien"), ". Google affiche seize lettres : copie-les."),
-      secret("MAIL_MOT_DE_PASSE", "les seize lettres"), essai],
-      "Yahoo et iCloud donnent aussi un mot de passe d'application, dans leurs réglages de sécurité. Outlook et Hotmail n'en donnent plus : choisis Resend."],
-    resend: ["Avec Resend", [
-      etape("Crée un compte sur ", lien("https://resend.com/signup", "resend.com"), ` avec l'adresse où tu veux lire la newsletter${reponse("envoi.adresse") ? ` (${reponse("envoi.adresse")})` : ""}. Sans nom de domaine, Resend n'écrit qu'à cette adresse.`),
-      etape("Dans ", lien("https://resend.com/api-keys", "API Keys"), ", crée une clé avec la permission « Sending access ». Copie-la : elle ne s'affiche qu'une fois."),
-      secret("RESEND_CLE", "la clé"), essai],
-      "Tu as un nom de domaine vérifié chez Resend ? Ajoute un secret RESEND_EXPEDITEUR avec l'adresse d'expédition, et tu pourras écrire à n'importe laquelle de tes adresses."],
-    brevo: ["Avec Brevo", [
-      etape("Crée un compte sur ", lien("https://www.brevo.com/fr/", "brevo.com"), "."),
-      etape("Valide ton ", lien("https://app.brevo.com/senders/list", "expéditeur"), ", de préférence une adresse à ton nom de domaine."),
-      etape("Crée une ", lien("https://app.brevo.com/settings/keys/api", "clé API"), " et copie-la."),
-      secret("BREVO_CLE", "la clé"), secret("BREVO_EXPEDITEUR", "l'adresse validée"), essai],
-      "Avec une adresse gratuite comme expéditeur (Gmail, Yahoo, Outlook), les mails risquent de finir dans les spams."],
-  };
-  const [titre, etapes, note] = guides[mode];
-  const champ = creer("input", { type: "text", id: "copie-github", inputmode: "url", autocomplete: "off", spellcheck: "false", placeholder: "https://github.com/ton-nom/ta-copie", value: copieGithub, onchange: () => garderLaCopieGithub(champ.value) });
-  return creer("div", { class: "mode-emploi" }, creer("h3", {}, titre),
-    creer("label", { for: "copie-github" }, "L'adresse de ta copie sur GitHub, pour que les liens ouvrent le bon écran"), champ,
-    creer("ol", {}, etapes), creer("p", { class: "aide" }, note),
-    creer("p", { class: "aide" }, "Une clé se colle dans les secrets de GitHub, jamais ici ni dans une conversation."));
-}
 
 // ------------------------------------------------------------------------ une nouvelle version
 

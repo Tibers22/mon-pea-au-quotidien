@@ -38,20 +38,16 @@ concurrency:
 
 jobs:
   noter:
-    if: vars.NEWSLETTER_ACTIVE == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Vérifier que ce dépôt est privé
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Le programme refuse d'aller plus loin si cette copie est publique.
+      - name: Vérifier la copie
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "true" ]; then
-            echo "::error::Ce dépôt est public : tout le monde verrait ton portefeuille. Passe-le en privé (Settings, Danger Zone)."
-            exit 1
-          fi
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        run: python3 newsletter.py passage --pour operation
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -78,19 +74,7 @@ jobs:
             OPTIONS+=(--confirme)
           fi
           # Le résultat, ou la question à se poser, s'affiche en haut de la page de l'exécution.
-          python newsletter.py operation "${OPTIONS[@]}" -- "$GENRE" "$NOM" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          python newsletter.py operation "${OPTIONS[@]}" -- "$GENRE" "$NOM" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Enregistrer le portefeuille
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for FICHIER in portefeuille portefeuille-versions reglages; do
-            if [ -f "mes-donnees/$FICHIER.json" ]; then
-              git add --force "mes-donnees/$FICHIER.json"
-            fi
-          done
-          if ! git diff --cached --quiet; then
-            git commit --quiet -m "Opération du $(TZ=Europe/Paris date +%F)"
-            git pull --quiet --rebase
-            git push --quiet
-          fi
+        run: python newsletter.py garder "Opération notée à la main"

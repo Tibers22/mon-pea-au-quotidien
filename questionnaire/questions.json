@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "a_propos": "Source unique des questions. L'IA les pose à l'installation, le tableau de bord en fait des boutons, le moteur vérifie les réponses. Une question ajoutée ici apparaît partout. « branche » dit à qui on la pose : tous, avec_pea ou sans_pea. « moment » dit quand : installation (l'IA la pose) ou plus_tard (l'IA garde la valeur par défaut et le dit). « avance » la range dans « Plus d'options » du tableau de bord. « visible_si » cache une question tant qu'une autre n'a pas la bonne réponse : « valeur » pour une seule, « parmi » pour plusieurs.",
+  "a_propos": "Source unique des questions. L'IA les pose à l'installation, le tableau de bord en fait des boutons, le moteur vérifie les réponses. Une question ajoutée ici apparaît partout. « branche » dit à qui on la pose : tous, avec_pea ou sans_pea. « moment » dit quand : installation (l'IA la pose) ou plus_tard (l'IA garde la valeur par défaut et le dit). « avance » la range dans « Plus d'options » du tableau de bord. « visible_si » cache une question tant qu'une autre n'a pas la bonne réponse : « valeur » pour une seule, « parmi » pour plusieurs. « prive » : une réponse qui en dit trop sur la personne pour figurer dans l'adresse d'une page.",
   "etapes": [
     {
       "id": "envoi",
@@ -46,7 +46,7 @@
       "moment": "installation",
       "type": "choix",
       "question": "Avec quoi envoyer les mails ?",
-      "aide": "Pour le mode sans IA. Avec Claude ou ChatGPT, ta newsletter part de ton Gmail.",
+      "aide": "C'est toi qui t'écris à toi-même : le projet n'a pas de serveur.",
       "defaut": "mail_perso",
       "choix": [
         {
@@ -94,6 +94,7 @@
     },
     {
       "id": "envoi.adresse",
+      "prive": true,
       "etape": "envoi",
       "branche": "tous",
       "moment": "installation",
@@ -216,6 +217,7 @@
     },
     {
       "id": "envoi.reprise",
+      "prive": true,
       "etape": "envoi",
       "branche": "tous",
       "moment": "plus_tard",
@@ -407,6 +409,7 @@
     },
     {
       "id": "apparence.titre",
+      "prive": true,
       "etape": "apparence",
       "branche": "tous",
       "moment": "plus_tard",
@@ -525,6 +528,7 @@
     },
     {
       "id": "lecture.prenom",
+      "prive": true,
       "etape": "lecture",
       "branche": "tous",
       "moment": "plus_tard",
@@ -640,6 +644,7 @@
     },
     {
       "id": "pea.valeurs_suivies",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "installation",
@@ -650,6 +655,7 @@
     },
     {
       "id": "pea.horizon",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -671,6 +677,7 @@
     },
     {
       "id": "pea.plafond",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -698,6 +705,7 @@
     },
     {
       "id": "pea.versements",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -710,6 +718,7 @@
     },
     {
       "id": "pea.ouverture",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -720,6 +729,7 @@
     },
     {
       "id": "pea.achat_regulier",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -748,6 +758,7 @@
     },
     {
       "id": "pea.achat_montant",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -767,6 +778,7 @@
     },
     {
       "id": "pea.achat_quoi",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -786,6 +798,7 @@
     },
     {
       "id": "pea.achat_jour",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -805,6 +818,7 @@
     },
     {
       "id": "pea.conseiller",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -830,6 +844,7 @@
     },
     {
       "id": "pea.conseiller_jour",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -868,6 +883,7 @@
     },
     {
       "id": "pea.reperes",
+      "prive": true,
       "etape": "pea",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -991,6 +1007,7 @@
     },
     {
       "id": "alertes.ma_regle",
+      "prive": true,
       "etape": "alertes",
       "branche": "avec_pea",
       "moment": "plus_tard",
@@ -1136,6 +1153,7 @@
     },
     {
       "id": "actualites.envies",
+      "prive": true,
       "etape": "actualites",
       "branche": "tous",
       "moment": "plus_tard",
@@ -1159,6 +1177,7 @@
     },
     {
       "id": "actualites.sources_aimees",
+      "prive": true,
       "etape": "actualites",
       "branche": "tous",
       "moment": "plus_tard",
@@ -1171,6 +1190,7 @@
     },
     {
       "id": "actualites.sources_evitees",
+      "prive": true,
       "etape": "actualites",
       "branche": "tous",
       "moment": "plus_tard",
