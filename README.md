@@ -2,7 +2,7 @@
 
 Une newsletter de Bourse écrite pour toi, dans ta boîte mail chaque matin avant l'ouverture des marchés.
 
-Tu donnes le lien de ce projet à ton IA. Elle te pose quelques questions, installe tout, puis t'écrit. Si tu as un PEA (plan d'épargne en actions), elle part de tes propres lignes. Sinon, elle parle de l'actualité financière qui t'intéresse. C'est gratuit, et le code est ouvert.
+Tu choisis tes réglages sur une page, un clic les envoie à ton IA, elle installe tout et t'écrit. Si tu as un PEA (plan d'épargne en actions), elle part de tes propres lignes. Sinon, elle parle de l'actualité financière qui t'intéresse. C'est gratuit, et le code est ouvert.
 
 **[Essaie les réglages](https://tibers22.github.io/mon-pea-au-quotidien/)** dans ton navigateur, sans compte et sans rien installer : l'aperçu change en direct.
 
@@ -12,27 +12,26 @@ Tu donnes le lien de ce projet à ton IA. Elle te pose quelques questions, insta
 
 ## Installer
 
-1. **Ouvre une conversation** : **[avec Claude](https://claude.ai/new?q=Installe%20ce%20projet%20pour%20moi%20%3A%20https%3A%2F%2Fgithub.com%2FTibers22%2Fmon-pea-au-quotidien.%20Suis%20le%20fichier%20AGENTS.md%20du%20d%C3%A9p%C3%B4t.)** · **[avec ChatGPT](https://chatgpt.com/?q=Installe%20ce%20projet%20pour%20moi%20%3A%20https%3A%2F%2Fgithub.com%2FTibers22%2Fmon-pea-au-quotidien.%20Suis%20le%20fichier%20AGENTS.md%20du%20d%C3%A9p%C3%B4t.)**. La phrase est déjà écrite, il ne reste qu'à l'envoyer. Sinon, copie-la :
-
-   > Installe ce projet pour moi : https://github.com/Tibers22/mon-pea-au-quotidien. Suis le fichier AGENTS.md du dépôt.
-
-   Avec ChatGPT, prends l'onglet Work si tu en vois un. Sinon, clique sur le nom du modèle et choisis « Medium » ou plus : il lui faut ça pour installer un programme.
-
-2. **Réponds** à une dizaine de questions : ton adresse, le style, le temps de lecture, ton PEA si tu en as un.
-3. **Regarde le mail de test.** S'il te convient, ton IA programme la suite.
+1. **[Règle ta newsletter](https://tibers22.github.io/mon-pea-au-quotidien/)** : le style, les sujets, l'heure, et ton PEA si tu en as un.
+2. **Ouvre l'onglet Installer**, puis clique sur « Installer avec Claude » ou « Installer avec ChatGPT ». La demande est déjà écrite, avec tous tes réglages : envoie-la.
+3. **Regarde le mail de test.** S'il te convient, dis oui, et ton IA programme la suite.
 
 Rien n'est programmé avant ton accord, et tout peut changer ensuite.
 
-Tu préfères choisir d'abord ? Règle tout sur la [page d'essai](https://tibers22.github.io/mon-pea-au-quotidien/), puis ouvre l'onglet Installer : tes choix suivent.
+Tu préfères répondre à des questions ? Envoie directement cette phrase, [à Claude](https://claude.ai/new?q=Installe%20ce%20projet%20pour%20moi%20%3A%20https%3A%2F%2Fgithub.com%2FTibers22%2Fmon-pea-au-quotidien.%20Suis%20le%20fichier%20AGENTS.md%20du%20d%C3%A9p%C3%B4t.) ou [à ChatGPT](https://chatgpt.com/?prompt=Installe%20ce%20projet%20pour%20moi%20%3A%20https%3A%2F%2Fgithub.com%2FTibers22%2Fmon-pea-au-quotidien.%20Suis%20le%20fichier%20AGENTS.md%20du%20d%C3%A9p%C3%B4t.) :
+
+> Installe ce projet pour moi : https://github.com/Tibers22/mon-pea-au-quotidien. Suis le fichier AGENTS.md du dépôt.
+
+Avec ChatGPT, prends l'onglet Work si tu en vois un. Sinon, clique sur le nom du modèle et choisis « Medium » ou plus : il lui faut ça pour installer un programme.
 
 | | Claude | ChatGPT | Sans IA, avec GitHub |
 |---|---|---|---|
-| Il te faut | Un abonnement payant et une adresse Gmail | Un abonnement Plus ou au-dessus et une adresse Gmail | Un compte GitHub gratuit |
+| Il te faut | Un abonnement payant, Gmail et Google Drive | Un abonnement Plus ou au-dessus, Gmail et Google Drive | Un compte GitHub gratuit |
 | Ce que tu reçois | Des actualités choisies et expliquées | Pareil | Des chiffres, des titres de presse avec leur lien et une mini-leçon toute prête ([exemple](docs/images/sans-ia.png)) |
-| Installer | Tu réponds à ses questions | Pareil | Quatre étapes guidées sur la [page d'essai](https://tibers22.github.io/mon-pea-au-quotidien/#installer), dix minutes |
-| Changer quelque chose | Sur ta page, ou en le demandant | En le demandant | Sur la page d'essai, puis tu recopies |
+| Installer | Un clic depuis la page des réglages | Pareil | Quatre étapes guidées sur [la même page](https://tibers22.github.io/mon-pea-au-quotidien/#sans-ia), dix minutes |
+| Changer quelque chose | Sur ta page privée, ou en le demandant | Un lien dans chaque mail ouvre la page sur tes réglages, un bouton envoie tes changements | Sur la page, puis tu recopies |
 | Coût en plus | Une petite part de ton abonnement chaque matin | Pareil | Aucun, dans la limite gratuite de GitHub |
-| Déjà essayé | Oui : partie seule trois matins de suite, fin décembre 2026 | Pas encore : écrit d'après la documentation | Pas encore en vrai |
+| Déjà essayé | Oui : partie seule trois matins de suite, fin décembre 2026 | En partie : installée et programmée le 31 décembre 2026. Les cours par Google Drive datent du même jour et n'ont pas encore servi | En partie : cours et titres de presse relevés par une machine de GitHub le 31 décembre 2026, sans envoyer de mail |
 
 Le détail : [Claude](installation/avec-claude.md), [ChatGPT](installation/avec-chatgpt.md), [GitHub](installation/4-mode-github.md).
 
@@ -73,7 +72,7 @@ Certaines choses ne se montrent que le jour où elles servent :
 
 ## Tout est au choix
 
-Avec Claude, tout se règle sur une page : l'aperçu change en direct et le mail suivant en tient compte. C'est là aussi que tu changes l'heure, que tu demandes une newsletter tout de suite ou que tu arrêtes tout. Avec une autre IA, demande-lui, elle connaît toutes les options. Si ta messagerie est reliée, tu peux aussi répondre à la newsletter : « plus court », « pause jusqu'au 5 ». Quatre points de départ évitent de tout régler un par un.
+Avec Claude, tout se règle sur une page : l'aperçu change en direct et le mail suivant en tient compte. C'est là aussi que tu changes l'heure, que tu demandes une newsletter tout de suite ou que tu arrêtes tout. Avec ChatGPT, « Modifier mes réglages », en bas de chaque mail, ouvre la même page sur tes réglages actuels. Si ta messagerie est reliée, tu peux aussi répondre à la newsletter : « plus court », « pause jusqu'au 5 ». Quatre points de départ évitent de tout régler un par un.
 
 ![Le tableau de bord des réglages](docs/images/tableau-de-bord.png)
 
@@ -92,11 +91,11 @@ Les alertes peuvent tourner dans tous les cas avec un petit script Google, sans 
 
 ## Quand le projet s'améliore
 
-Ta newsletter te prévient qu'une nouvelle version est sortie et te dit ce qu'elle change. Avec Claude, tu cliques sur « Installer » et elle remplace l'ancienne. Tes réglages, ton portefeuille et ton historique restent comme ils sont. Tu peux aussi garder ta version, ou couper ces messages.
+Ta newsletter te prévient qu'une nouvelle version est sortie et te dit ce qu'elle change. Avec Claude, tu cliques sur « Installer » et elle remplace l'ancienne. Avec ChatGPT, un bouton ouvre la conversation avec la demande déjà écrite. Tes réglages, ton portefeuille et ton historique restent comme ils sont. Tu peux aussi garder ta version, ou couper ces messages.
 
 ## Tes données
 
-Ton portefeuille et tes réglages restent dans ton espace : la base privée de ton tableau de bord, un fichier de ta bibliothèque ChatGPT, ou ta copie privée sur GitHub. Le projet n'a pas de serveur et ne reçoit rien. Le détail est dans [CONFIDENTIALITE.md](CONFIDENTIALITE.md).
+Ton portefeuille et tes réglages restent dans ton espace : la base privée de ton tableau de bord, ta bibliothèque ChatGPT, ou ta copie privée sur GitHub. Le projet n'a pas de serveur et ne reçoit rien. Le détail est dans [CONFIDENTIALITE.md](CONFIDENTIALITE.md).
 
 ## À savoir
 
@@ -108,9 +107,9 @@ Ton portefeuille et tes réglages restent dans ton espace : la base privée de t
 
 ## Où en est le projet
 
-Version 1.1, décembre 2026. Le code est testé (lecture des fichiers, contrôle des portefeuilles, achats et ventes, cours, alertes, garde-fous, mise en page, tableau de bord) et, avec Claude et Gmail, la newsletter est partie seule trois matins de suite, ordinateur éteint.
+Version 1.2, décembre 2026. Le code est testé (lecture des fichiers, contrôle des portefeuilles, achats et ventes, cours, alertes, garde-fous, mise en page, tableau de bord) et, avec Claude et Gmail, la newsletter est partie seule trois matins de suite, ordinateur éteint.
 
-Reste à éprouver en conditions réelles : ChatGPT de bout en bout, les vraies captures de chaque courtier (l'essai s'est fait sur des écrans inventés), le mode GitHub, et ses envois par Resend, Brevo et mot de passe d'application. Si quelque chose casse, ou si ça marche chez toi, [dis-le ici](https://github.com/Tibers22/mon-pea-au-quotidien/issues/new/choose), sans tes montants ni ton adresse : la page est publique.
+Reste à éprouver en conditions réelles : une newsletter entière écrite et envoyée par ChatGPT, les vraies captures de chaque courtier (l'essai s'est fait sur des écrans inventés), et les envois du mode GitHub, par mot de passe d'application, Resend ou Brevo. Si quelque chose casse, ou si ça marche chez toi, [dis-le ici](https://github.com/Tibers22/mon-pea-au-quotidien/issues/new/choose), sans tes montants ni ton adresse : la page est publique.
 
 ## Pour aller plus loin
 

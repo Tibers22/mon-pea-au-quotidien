@@ -9,13 +9,13 @@ import json
 import re
 from pathlib import Path
 
-from moteur.cours import INDICES, devises_utiles
+from moteur.cours import INDICES, devises_utiles, lignes_du_csv, tableaux_de
 from moteur.historique import COMPARAISONS
 from moteur.journal import journal_depuis_pages, lire_journal
-from moteur.outils import ErreurClaire, ecrire_json, lire_date, simplifier
+from moteur.outils import ErreurClaire, ecrire_json, lire_date, lire_json, simplifier
 from moteur.portefeuille import lire_nombre
 from moteur.rangement import PARTIES, restaurer
-from moteur.reglages import a_un_pea, lire_valeur
+from moteur.reglages import a_un_pea, charger_questions, ecrire_valeur, lire_valeur, verifier_reponse
 from moteur.styles import couleur_choisie
 
 LIGNES_DE_LA_FEUILLE = 50
@@ -24,7 +24,7 @@ LIGNES_DE_LA_FEUILLE = 50
 # --------------------------------------------------------- lire les fichiers
 
 def lire_documents(texte):
-    """Découpe un fichier en documents : un JSON entier, ou un JSON par ligne.
+    """Découpe un fichier en documents : un JSON entier, un JSON par ligne, ou la feuille de cours en CSV.
 
     Les lignes qui ne sont pas du JSON (balises, rappels ajoutés par l'outil de
     l'IA) sont ignorées.
@@ -34,6 +34,9 @@ def lire_documents(texte):
         return deballer(json.loads(texte))
     except ValueError:
         pass
+    tableau = {"values": lignes_du_csv(texte)}
+    if reconnaitre(tableau)[0] != "inconnu":
+        return [tableau]
     documents = []
     for ligne in texte.splitlines():
         if not ligne.strip().startswith("{"):
@@ -48,11 +51,17 @@ def lire_documents(texte):
 
 
 def deballer(contenu):
-    """Retire l'emballage de l'outil : une liste « docs », ou une fiche « exists » sans contenu."""
+    """Retire l'emballage de l'outil : une liste « docs », une fiche « exists » sans contenu, ou des tableaux enfouis."""
     if isinstance(contenu, dict) and isinstance(contenu.get("docs"), list):
         return contenu["docs"]
     if isinstance(contenu, dict) and "exists" in contenu and "data" not in contenu:
         return []
+    if reconnaitre(contenu)[0] == "inconnu":
+        tableaux = []
+        for lignes in tableaux_de(contenu):
+            tableaux.append({"values": lignes})
+        if tableaux:
+            return tableaux
     return [contenu]
 
 
@@ -62,6 +71,8 @@ def reconnaitre(document):
         return "inconnu", document
     if "values" in document:
         for ligne in document["values"]:
+            if not isinstance(ligne, list):
+                continue
             titres = []
             for contenu in ligne:
                 titres.append(simplifier(contenu))
@@ -75,6 +86,8 @@ def reconnaitre(document):
         contenu = document["data"]
     if "sauvegarde_du" in contenu and isinstance(contenu.get("documents"), dict):
         return "sauvegarde", contenu
+    if isinstance(contenu.get("changements"), dict):
+        return "changements", contenu["changements"]
     if "evenements" in contenu and "faits" in contenu:
         return "calendrier", contenu
     if isinstance(contenu.get("versions"), list):
@@ -130,9 +143,14 @@ def lire_feuille_alertes(document):
     return reglages, alertes
 
 
-def importer(chemins, dossier):
-    """Range les fichiers donnés dans le dossier de données. Renvoie un résumé."""
+def importer(chemins, dossier, changes=None):
+    """Range les fichiers donnés dans le dossier de données. Renvoie un résumé.
+
+    « changes » : une liste, à remplir avec les réglages changés, (question, avant, après).
+    """
     dossier = Path(dossier)
+    if changes is None:
+        changes = []
     pages = []
     alertes_du_script = []
     trouves = []
@@ -148,7 +166,9 @@ def importer(chemins, dossier):
                     if nom not in trouves:
                         trouves.append(nom)
                 continue
-            if genre == "reglages":
+            if genre == "changements":
+                changes += changer_les_reglages(dossier, contenu)
+            elif genre == "reglages":
                 ecrire_json(dossier / "reglages.json", contenu)
             elif genre in ("portefeuille", "versions", "en_attente", "systeme"):
                 ecrire_json(dossier / PARTIES[genre], contenu)
@@ -175,6 +195,37 @@ def importer(chemins, dossier):
         ajouter_alertes(journal, alertes_du_script)
         ecrire_json(dossier / "journal.json", journal)
     return trouves
+
+
+def changer_les_reglages(dossier, changements):
+    """Change les réponses données, {question: réponse}, et ne touche pas aux autres. Refuse tout si l'une est mauvaise.
+
+    Renvoie ce qui a changé : [(question, avant, après)].
+    """
+    chemin = Path(dossier) / "reglages.json"
+    if not chemin.exists():
+        raise ErreurClaire("Des changements, mais aucun réglage à changer : importe d'abord mon-pea-donnees.json.")
+    reglages = lire_json(chemin)
+    questions = {}
+    for question in charger_questions():
+        questions[question["id"]] = question
+    erreurs = []
+    changes = []
+    for identifiant, valeur in changements.items():
+        if identifiant not in questions:
+            erreurs.append(f"{identifiant} : cette question n'existe pas.")
+            continue
+        erreur = verifier_reponse(questions[identifiant], valeur)
+        if erreur is not None:
+            erreurs.append(erreur)
+        avant = lire_valeur(reglages, identifiant, questions[identifiant]["defaut"])
+        if avant != valeur:
+            changes.append((identifiant, avant, valeur))
+        ecrire_valeur(reglages, identifiant, valeur)
+    if erreurs:
+        raise ErreurClaire("Rien n'est changé :\n  " + "\n  ".join(erreurs))
+    ecrire_json(chemin, reglages)
+    return changes
 
 
 def ajouter_alertes(journal, alertes):

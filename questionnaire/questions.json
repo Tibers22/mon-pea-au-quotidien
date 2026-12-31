@@ -100,7 +100,7 @@
       "moment": "installation",
       "type": "adresse",
       "question": "À quelle adresse dois-je l'envoyer ?",
-      "aide": "Une seule adresse : la tienne. Avec Resend sans nom de domaine, mets l'adresse de ton compte Resend.",
+      "aide": "Une seule adresse : la tienne. Avec Claude ou ChatGPT, laisse vide si c'est celle de ton Gmail. Avec Resend sans nom de domaine, mets l'adresse de ton compte Resend.",
       "defaut": ""
     },
     {

@@ -272,7 +272,7 @@ def test_de_la_copie_vide_a_la_newsletter_de_chaque_matin(bureau):
         reussi, affiche, _ = bureau.jouer(nom, "schedule", f"{MERCREDI}T14:12:00", horaire)
         assert reussi and "Pas encore de réglages" in affiche
     reussi, affiche, _ = bureau.jouer("newsletter", "workflow_dispatch", f"{MERCREDI}T14:12:00")
-    assert not reussi and "::error title=Ce qu'il faut corriger::Il n'y a pas encore de réglages" in affiche and "#installer" in affiche
+    assert not reussi and "::error title=Ce qu'il faut corriger::Il n'y a pas encore de réglages" in affiche and "#sans-ia" in affiche
 
     # Le portefeuille, puis les réglages : le mail de test et la première newsletter partent dans la foulée.
     bureau.ranger(portefeuille=PORTEFEUILLE)

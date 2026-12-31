@@ -7,6 +7,8 @@ une tâche planifiée ne peut ni changer son heure ni se mettre à jour toute se
 import os
 from datetime import timedelta
 
+from moteur import DEPOT
+from moteur.adresses import ASSISTANTS, demander
 from moteur.journal import deja_note
 from moteur.nouveautes import JOURS_ENTRE_DEUX
 from moteur.rappel import liens_du_rappel
@@ -14,6 +16,10 @@ from moteur.reglages import lire_valeur
 from moteur.rythme import horaire
 
 CHANGEMENTS_CITES = 2
+DEMANDE_DE_MISE_A_JOUR = (
+    "Installe la version {version} de ma newsletter « Mon PEA au quotidien », déjà installée ici. "
+    "Suis la partie « Une nouvelle version » de " + DEPOT + "/blob/main/installation/avec-{assistant}.md"
+)
 
 
 def annonce_du_jour(reglages, journal, systeme, fiche, jour):
@@ -53,4 +59,9 @@ def annonce_de_version(reglages, journal, fiche, jour):
         serveur = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
         annonce["lien"] = f"{serveur}/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/mise-a-jour.yml"
     annonce["valeurs"] = {"version": fiche["version"], "quoi": " ".join(fiche["changements"][:CHANGEMENTS_CITES])}
+    assistant = lire_valeur(reglages, "installation.assistant", "")
+    if annonce["cle"] == "version_ia" and assistant:
+        annonce["cle"] = "version_a_demander"
+        annonce["valeurs"]["ia"] = ASSISTANTS[assistant][0]
+        annonce["lien"] = demander(assistant, DEMANDE_DE_MISE_A_JOUR.format(version=fiche["version"], assistant=assistant))
     return annonce

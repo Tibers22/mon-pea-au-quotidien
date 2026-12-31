@@ -18,19 +18,25 @@ Quelqu'un t'a donné le lien de ce dépôt et t'a demandé de lui installer sa n
 | Tu es | Suis aussi | Il te faut |
 |---|---|---|
 | Claude | `installation/avec-claude.md` | Un abonnement payant, et les connecteurs Gmail, Google Drive et Google Sheets |
-| ChatGPT | `installation/avec-chatgpt.md` | Plus ou au-dessus, les outils de « Work », le plugin Gmail |
+| ChatGPT | `installation/avec-chatgpt.md` | Plus ou au-dessus, les outils de « Work », et les plugins Gmail et Google Drive |
 | Une autre IA | Le plus proche des deux | Des tâches programmées, la recherche web, l'envoi de mail et un endroit où garder un fichier |
 | N'importe laquelle, sans tout ça | `installation/4-mode-github.md` | Un compte GitHub gratuit. Le programme tourne alors sans IA : des chiffres et des titres de presse, sans explication |
 
-Dans le dernier cas, envoie la personne sur https://tibers22.github.io/mon-pea-au-quotidien/#installer, « sans IA, avec GitHub » : la page la guide en quatre étapes et copie les fichiers pour elle. Tu restes utile pour lire ses captures d'écran et préparer `portefeuille.json`.
+Dans le dernier cas, envoie la personne sur https://tibers22.github.io/mon-pea-au-quotidien/#sans-ia : la page la guide en quatre étapes et copie les fichiers pour elle. Tu restes utile pour lire ses captures d'écran et préparer `portefeuille.json`.
 
 Avec Claude et ChatGPT, la newsletter part du Gmail de la personne. Elle peut arriver à une autre de ses adresses, mais tu ne verras alors pas ses réponses : écris `"installation": {"autre_boite": true}` dans ses réglages, et le mail ne lui proposera pas de répondre. Si elle n'a pas Gmail ou ne veut pas le relier, il reste le mode GitHub, qui sait aussi envoyer avec une autre messagerie, Resend ou Brevo.
 
-S'il manque un connecteur, aide-la à le relier maintenant, avant les questions. Ne présente pas ce tableau : dis seulement le chemin retenu et pourquoi, en une phrase.
+**Vérifie les accès maintenant, avant toute question.** Essaie vraiment chaque connecteur : lis l'adresse du compte Gmail, demande la liste des fichiers récents de Google Drive. S'il en manque un, dis lequel et où cliquer pour le relier, puis attends. Sans Google Drive, il n'y a pas de cours : ne continue pas en silence.
+
+Ne présente pas ce tableau : dis seulement le chemin retenu et pourquoi, en une phrase.
 
 ## Étape 2. Pose les questions
 
-**Elle arrive de la page d'essai ?** Sa demande contient alors des réglages entre accolades. Garde-les tels quels et ne repose aucune question sur le style, la lecture, les sujets, les rubriques ou les horaires : elle a tout vu sur cette page, et ce qui n'est pas dans la liste lui convient comme proposé. Demande seulement ce qui manque (son adresse et, si elle a un PEA, comment te le donner), puis résume et demande : « On garde ça ? » Si elle colle ensuite un texte qui contient `"sauvegarde_du"`, ce sont ses réglages complets et son portefeuille : écris la partie entre accolades dans un fichier et lance `python newsletter.py importer FICHIER`.
+**Elle arrive de la page d'essai ?** Sa demande contient alors un texte entre accolades, avec `"sauvegarde_du"` : ses réglages, et son portefeuille si elle l'a donné. Elle a déjà tout vu et tout choisi, ce qui n'y est pas lui convient comme proposé. Alors :
+- ne repose aucune question sur ces réglages. Écris le texte entre accolades dans un fichier, tel quel, et lance `python newsletter.py importer FICHIER` ;
+- demande seulement ce que sa demande te dit de demander : si elle a un PEA, ou ses lignes. Pose alors la question tout de suite, et attends la réponse ;
+- son adresse manque ? Prends celle du compte Gmail relié, et dis-le ;
+- résume en deux phrases ce que tu vas créer, et demande : « On y va ? »
 
 Sinon, toutes les questions sont dans `questionnaire/questions.json`. Pose celles dont `moment` vaut `installation`, dans cet ordre, en trois messages au plus. Utilise des boutons si ton interface en propose. Dis chaque fois le choix par défaut, et accepte « comme tu veux ».
 
@@ -67,22 +73,25 @@ Copie le dépôt dans ton espace de travail, en dehors de toute autre copie d'un
 
 ```
 git clone --depth 1 https://github.com/Tibers22/mon-pea-au-quotidien
-cd mon-pea-au-quotidien && pip install -r requirements.txt
 ```
 
-Garde cette copie jusqu'à la fin de l'installation : la tâche planifiée utilisera exactement cette version, jusqu'à ce que la personne en installe une autre. Si le clonage échoue, la personne doit autoriser l'exécution de code et l'accès à Internet dans les réglages de son assistant.
+Si le clonage échoue, prends le ZIP que donne GitHub, avec ton terminal, avec ton navigateur, ou en demandant à la personne de le joindre à la conversation : https://github.com/Tibers22/mon-pea-au-quotidien/archive/refs/heads/main.zip. Il contient la même chose, et le programme y retrouve son numéro de version.
+
+Il faut Python 3.11 ou plus, et rien d'autre. Selon la machine, la commande s'appelle `python` ou `python3`. `requirements.txt` ne sert qu'à lire un fichier Excel de courtier : installe-le seulement ce jour-là.
+
+Garde cette copie jusqu'à la fin de l'installation : la tâche planifiée utilisera exactement cette version, jusqu'à ce que la personne en installe une autre.
 
 1. **Réglages.** Écris ses réponses dans `mes-donnees/reglages.json`, avec la forme de `exemples/reglages-avec-pea.json` ou `reglages-sans-pea.json`. Les réponses absentes prennent leur valeur par défaut. Lance `python newsletter.py verifier` et corrige ce qui est signalé.
 2. **Portefeuille** (avec un PEA). Suis `redaction/lire-un-portefeuille.md` : tous les formats, le contrôle des chiffres, les questions à poser, et quoi faire quand il manque quelque chose. Pour chaque « code à trouver », cherche le code de cotation sur le site d'Euronext ou de l'émetteur, vérifie qu'il correspond au code ISIN, et demande en cas de doute. Un fonds de banque n'en a pas : laisse le code vide, la ligne compte à son dernier prix connu.
-3. **Mémoire et cours.** Suis le guide de ton chemin. Avec Claude : une page privée et une feuille Google Sheets. Avec ChatGPT : un fichier de sauvegarde et Yahoo Finance.
+3. **Mémoire et cours.** Suis le guide de ton chemin. Avec Claude : une page privée et une feuille Google Sheets. Avec ChatGPT : deux fichiers dans la bibliothèque, et la même feuille Google Sheets.
 
 ## Étape 4. Le mail de test
 
-`python newsletter.py test` fabrique un mail qui résume les réglages. Envoie-le comme le fera la tâche planifiée, puis demande : « Tu l'as reçu ? Il est bien présenté ? » Ne crée pas la tâche planifiée avant un oui.
+Relis d'abord la feuille de cours et importe-la : le mail dira si les cours arrivent. `python newsletter.py test` fabrique ce mail, qui résume aussi les réglages. Envoie-le comme le fera la tâche planifiée, puis demande : « Tu l'as reçu ? Il est bien présenté ? » S'il annonce des cours manquants, répare ça avant de continuer. Ne crée pas la tâche planifiée avant un oui.
 
 ## Étape 5. La tâche planifiée
 
-Montre l'heure et les jours à la personne, et crée la tâche après son accord, avec la consigne de ton chemin : `python newsletter.py installer` l'écrit pour toi avec Claude, `installation/taches/newsletter-chatgpt.md` est à remplir avec ChatGPT. L'horaire donné par le programme est à l'heure de Paris. Il tient compte des jours choisis et du bilan, et démarre dix-huit minutes avant l'heure demandée, le temps d'écrire.
+Montre l'heure et les jours à la personne, et crée la tâche après son accord, avec la consigne que `python newsletter.py installer` a écrite pour toi. S'il existe déjà une tâche nommée « Mon PEA au quotidien », change-la au lieu d'en créer une deuxième : la personne recevrait deux mails. L'horaire donné par le programme est à l'heure de Paris. Il tient compte des jours choisis et du bilan, et démarre dix-huit minutes avant l'heure demandée, le temps d'écrire.
 
 Vérifie que la tâche peut tourner sans personne devant l'écran. Sinon elle attendra un accord chaque matin. La personne choisit elle-même ce réglage. Explique-lui ce qu'il permet : lire ses données, tenir la feuille de cours, lire les messages qu'elle s'envoie à propos de la newsletter et écrire à sa propre adresse.
 
@@ -101,7 +110,7 @@ Rien n'est fixe. Pour chaque demande : relis les données là où elles sont ran
 - **« Rien n'a changé »** : `python newsletter.py rien-na-change`.
 - **« Remets comme avant »** : `python newsletter.py versions`, puis `revenir 1`.
 - **« J'ai enfin les bonnes captures »** : même chemin qu'au début. Le suivi du PEA reprend tout seul.
-- **« Change ceci »** : modifie la réponse dans `reglages.json`. Toutes les options sont dans `questionnaire/questions.json`.
+- **« Change ceci »** : écris `{"changements": {"lecture.duree": 10}}` dans un fichier, avec le nom des questions de `questionnaire/questions.json`, et importe-le. Le programme contrôle, ne touche à rien d'autre, et te dit s'il faut aussi changer l'horaire ou la feuille de cours. Une demande faite depuis la page des réglages contient déjà ce texte.
 - **« Moins de pétrole, plus de techno »** : `actualites.envies`, avec ses mots. Garde ce qui y était et qui vaut encore.
 - **« Change l'heure ou les jours »** : après la modification, lance `horaire`, puis change l'horaire de la tâche planifiée. Avec Claude, note aussi la nouvelle ligne `cron` dans `systeme/etat`. Sur la page, ce changement se fait tout seul.
 - **« Rappelle-moi mon PEA plus souvent »** : `pea.frequence_maj`.

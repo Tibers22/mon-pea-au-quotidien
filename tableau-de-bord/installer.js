@@ -1,30 +1,61 @@
 // L'onglet « Installer ». Il n'existe que hors de Claude : sur la page d'essai du projet, ou quand la page est ouverte
-// depuis un fichier. Rien ne part d'ici : la personne choisit qui écrira sa newsletter, et la page prépare la suite.
+// depuis un fichier. Rien ne part d'ici : un clic ouvre l'IA choisie avec la demande déjà écrite, et la personne l'envoie.
+//
+// La même page sert ensuite de réglages à ceux qui sont chez ChatGPT : « Modifier mes réglages », en bas de leur mail,
+// l'ouvre avec leurs réglages actuels, et l'onglet devient « Appliquer ».
 
 const VOIES = [
-  { valeur: "claude", libelle: "Claude", resume: "Chaque matin, il cherche l'actualité, l'explique et t'écrit. Il te faut un abonnement payant et une adresse Gmail." },
-  { valeur: "chatgpt", libelle: "ChatGPT", resume: "Le même travail, avec un abonnement Plus ou au-dessus et une adresse Gmail. Personne ne l'a encore essayé de bout en bout." },
-  { valeur: "github", libelle: "Personne : sans IA, avec GitHub", resume: "Un programme rassemble tes cours, les titres de la presse et une mini-leçon toute prête, sans rien expliquer. C'est gratuit." },
+  { valeur: "claude", nom: "Claude", guide: "installation/avec-claude.md", acces: "à Gmail, à Google Drive et à Google Sheets",
+    resume: "Chaque matin, il cherche l'actualité, l'explique et t'écrit. Il te fabrique aussi une page privée comme celle-ci, reliée à ta newsletter.",
+    besoin: "Il te faut un abonnement payant, Gmail et Google Drive." },
+  { valeur: "chatgpt", nom: "ChatGPT", guide: "installation/avec-chatgpt.md", acces: "à Gmail et à Google Drive",
+    resume: "Le même travail chaque matin. Pour changer un réglage, tu reviens sur cette page et un bouton le lui envoie.",
+    besoin: "Il te faut un abonnement Plus ou au-dessus, Gmail et Google Drive. Ce chemin est récent : une première personne l'a suivi le 31 décembre 2026.",
+    avant: "Si ChatGPT montre deux onglets, Chat et Work, choisis Work avant d'envoyer." },
 ];
 const NOM_DE_LA_COPIE = "ma-newsletter";
-const depart = { voie: "", copie: "", publique: false };
+const LIEN_MAX = 8000; // au-delà, un site peut refuser l'adresse : on passe par un collage
+const SANS_OBJET = ["envoi.mode", "pea.mode_saisie"]; // les mêmes que dans moteur/adresses.py
+const COLLER = "Ctrl V, ou Cmd V sur un Mac";
+const depart = {
+  voie: "", copie: "", publique: false,
+  installes: null, // les réglages au moment où la personne est venue de son mail, pour n'envoyer que ses changements
+  avec: "", // l'IA chez qui sa newsletter est installée
+  portefeuille: "", // celui d'alors, pour savoir s'il a changé
+};
 
 const sansIA = () => etat.mode === "local" && depart.voie === "github";
+const pourChanger = () => etat.mode === "local" && depart.installes !== null;
 
 const garderIci = (nom, valeur) => { try { localStorage.setItem(`mon-pea-${nom}`, valeur); } catch { /* rien n'est gardé ici */ } };
+const oublierIci = (nom) => { try { localStorage.removeItem(`mon-pea-${nom}`); } catch { /* il n'y avait rien */ } };
 function lireLeDepart() {
   try {
     const voie = localStorage.getItem("mon-pea-voie");
-    if (VOIES.some((v) => v.valeur === voie)) depart.voie = voie;
+    if (voie === "github" || VOIES.some((v) => v.valeur === voie)) depart.voie = voie;
     depart.copie = adresseDeLaCopie(localStorage.getItem("mon-pea-copie-github") ?? "");
+    const garde = JSON.parse(localStorage.getItem("mon-pea-installes"));
+    if (garde?.installes) Object.assign(depart, { installes: garde.installes, avec: garde.avec ?? "", portefeuille: garde.portefeuille ?? "" });
   } catch { /* rien n'est gardé ici */ }
 }
 
-// Une seule fois, au démarrage.
+// Une seule fois, au démarrage. Les liens restent les mêmes ensuite : un lien remplacé pendant un clic ne s'ouvre pas.
 function preparerLInstallation() {
-  $("voies").append(creer("div", { class: "options", role: "radiogroup", "aria-label": "Qui écrit ta newsletter ?" }, VOIES.map((voie) => creer("label", { class: "option" },
-    creer("input", { type: "radio", name: "voie", id: `avec-${voie.valeur}`, onchange: () => { depart.voie = voie.valeur; garderIci("voie", voie.valeur); rafraichir(); } }),
-    creer("span", { class: "rond" }), creer("b", {}, voie.libelle), creer("span", { class: "corps" }, creer("span", { class: "resume" }, voie.resume))))));
+  $("voies").append(...VOIES.map((voie) => creer("article", { class: "voie", id: `voie-${voie.valeur}` },
+    creer("h3", {}, voie.nom), creer("p", {}, voie.resume), creer("p", { class: "aide" }, voie.besoin),
+    creer("a", { class: "bouton", id: `installer-${voie.valeur}`, target: "_blank", rel: "noopener", onclick: (e) => ouvrirLIA(e, voie) }, `Installer avec ${voie.nom}`),
+    creer("p", { class: "aide", id: `avant-${voie.valeur}` }),
+    creer("div", { class: "suite", id: `suite-${voie.valeur}`, role: "status", hidden: true }))),
+  creer("article", { class: "voie" },
+    creer("h3", {}, "Sans IA, avec GitHub"), creer("p", {}, "Un programme rassemble tes cours, les titres de la presse et une mini-leçon toute prête, sans rien expliquer."),
+    creer("p", { class: "aide" }, "C'est gratuit. Il te faut un compte GitHub et dix minutes."),
+    creer("button", { type: "button", class: "secondaire", id: "avec-github", "aria-controls": "voie-github", onclick: choisirGithub }, "Voir les étapes")));
+  $("envoyer-changements").addEventListener("click", envoyerLesChangements);
+  $("copier-changements").addEventListener("click", (e) => copier(demandeDeChangement(), e.target));
+  $("changements-notes").addEventListener("click", () => { noterLesInstalles(); $("retour-changements").textContent = ""; rafraichir(); ouvrir("reglages"); });
+  $("nouvelle-installation").addEventListener("click", () => { quitterLesChangements(); rafraichir(); ouvrir("installer"); });
+  $("a-envoyer").addEventListener("click", () => { ouvrir("installer"); window.scrollTo({ top: 0 }); });
+
   $("creer-la-copie").href = `https://github.com/new?${new URLSearchParams({ template_owner: D.depot.split("/")[3], template_name: D.depot.split("/")[4], name: NOM_DE_LA_COPIE, visibility: "private" })}`;
   for (const lien of $("voie-github").querySelectorAll("[data-projet]")) lien.href = D.depot + lien.dataset.projet;
   $("copie-github").addEventListener("change", noterLaCopie);
@@ -34,68 +65,226 @@ function preparerLInstallation() {
   $("copier-lignes-cours").addEventListener("click", (e) => copier(lignesPourLaFeuille(), e.target));
 }
 
+function choisirVoie(voie) {
+  depart.voie = voie;
+  garderIci("voie", voie);
+}
+function choisirGithub() {
+  choisirVoie(depart.voie === "github" ? "" : "github");
+  rafraichir();
+}
+
 function dessinerLInstallation() {
   const local = etat.mode === "local";
   $("onglet-installer").hidden = !local;
   $("onglet-historique").hidden = local;
+  $("a-envoyer").hidden = true;
   if (!local) return;
   $("installer").querySelector(".deux").append($("mes-donnees")); // « Tes données » suit l'onglet qui existe
-  for (const { valeur } of VOIES) $(`avec-${valeur}`).checked = depart.voie === valeur;
-  $("voie-ia").hidden = !["claude", "chatgpt"].includes(depart.voie);
+  $("onglet-installer").textContent = pourChanger() ? "Appliquer" : "Installer";
+  $("premiere-installation").hidden = pourChanger();
+  $("changements").hidden = !pourChanger();
+  if (pourChanger()) { dessinerLesChangements(); return; }
+  dessinerCeQuiPart();
+  for (const voie of VOIES) dessinerLaVoie(voie);
   $("voie-github").hidden = depart.voie !== "github";
-  if (!$("voie-ia").hidden) dessinerLaVoieIA();
-  if (!$("voie-github").hidden) dessinerLaVoieGithub();
+  $("avec-github").textContent = depart.voie === "github" ? "Cacher les étapes" : "Voir les étapes";
+  $("avec-github").setAttribute("aria-expanded", String(depart.voie === "github"));
+  if (depart.voie === "github") dessinerLaVoieGithub();
 }
 
 // ------------------------------------------------------------------ avec Claude ou ChatGPT
 
-// Les réglages choisis, sans rien qui parle de la personne : ils voyagent dans l'adresse d'une page.
-function reglagesAPartager() {
-  const partages = {};
+const enNombre = (nombre, mot) => `${nombre} ${mot}${nombre > 1 ? "s" : ""}`;
+const estChangee = (q) => !SANS_OBJET.includes(q.id) && concerne(q) && !pareil(reponse(q.id), q.defaut);
+// Ce qui parle de la personne ne voyage pas dans l'adresse d'une page, qui reste dans l'historique du navigateur : c'est copié.
+const aDuPersonnel = () => portefeuilleReel() || QUESTIONS.some((q) => q.prive && estChangee(q));
+
+function reglagesChoisis() {
+  const choisis = {};
   for (const q of QUESTIONS) {
-    if (q.prive || q.id === "envoi.mode" || q.id === "pea.mode_saisie" || !concerne(q) || pareil(reponse(q.id), q.defaut)) continue;
+    if (!estChangee(q)) continue;
     const [groupe, nom] = q.id.split(".");
-    (partages[groupe] ??= {})[nom] = reponse(q.id);
+    (choisis[groupe] ??= {})[nom] = reponse(q.id);
   }
-  return partages;
-}
-function demandeDInstallation() {
-  const phrase = `Installe ce projet pour moi : ${D.depot}. Suis le fichier AGENTS.md du dépôt.`;
-  const choisis = reglagesAPartager();
-  return Object.keys(choisis).length ? `${phrase} J'ai déjà choisi ces réglages sur la page d'essai, garde-les : ${JSON.stringify(choisis)}` : phrase;
+  return choisis;
 }
 
-// Ce qui n'est pas dans le lien : la personne le colle elle-même dans la conversation, si elle veut.
-const aDesReponsesPrivees = () => QUESTIONS.some((q) => q.prive && concerne(q) && !pareil(reponse(q.id), q.defaut));
-function resteADonner() {
-  const documentsAGarder = { reglages: reglagesComplets() };
+// Toute la demande, en un seul message. Ce qui manque y est dit : l'IA sait quoi demander, et rien d'autre.
+function demandeDInstallation(voie) {
+  const documentsAGarder = { reglages: reglagesChoisis() };
   if (portefeuilleReel()) documentsAGarder.portefeuille = etat.portefeuille;
-  const sauvegarde = { version: D.version, sauvegarde_du: maintenantAParis().jour, documents: documentsAGarder };
-  return `Voici tous mes réglages${portefeuilleReel() ? " et mon portefeuille" : ""}, copiés depuis la page d'essai de Mon PEA au quotidien :\n${JSON.stringify(sauvegarde)}`;
+  const phrases = [
+    `Installe pour moi la newsletter « Mon PEA au quotidien » : ${D.depot}`,
+    `Lis AGENTS.md, puis ${voie.guide}, et suis-les dans l'ordre. Commence par vérifier que tu as accès ${voie.acces}. S'il manque quelque chose, dis-moi comment le relier et attends.`,
+    "Mes réglages sont déjà choisis, les voici. Ne me les redemande pas.",
+    JSON.stringify({ sauvegarde_du: maintenantAParis().jour, documents: documentsAGarder }),
+  ];
+  if (reponse("pea.a_un_pea") === null) phrases.push("Je n'ai pas dit si j'ai un PEA : demande-le-moi.");
+  else if (aUnPea() && !portefeuilleReel()) phrases.push("J'ai un PEA, mais je ne t'ai pas encore donné mes lignes : demande-les-moi.");
+  return phrases.join("\n");
 }
 
-function dessinerLaVoieIA() {
-  const claude = depart.voie === "claude";
-  const nom = claude ? "Claude" : "ChatGPT";
-  const demande = demandeDInstallation();
-  const adresse = `${claude ? "https://claude.ai/new" : "https://chatgpt.com/"}?q=${encodeURIComponent(demande)}`;
-  const quoi = [portefeuilleReel() ? "ton portefeuille" : "", aDesReponsesPrivees() ? "tes réponses personnelles" : ""].filter(Boolean).join(" et ");
-  remplirEnGardantLaPlace($("voie-ia"),
-    creer("ol", { class: "etapes" },
-      creer("li", {}, creer("h3", {}, `Ouvre ${nom}`),
-        creer("p", {}, "La demande est déjà écrite, avec les réglages que tu viens de choisir."),
-        claude ? null : creer("p", {}, "Si tu vois deux onglets, Chat et Work, prends Work et colles-y la demande. Sinon, clique sur le nom du modèle et choisis « Medium » ou plus. Sans ça, ChatGPT ne peut pas installer de programme."),
-        creer("div", { class: "boutons" }, creer("a", { class: "bouton", id: "ouvrir-l-ia", href: adresse, target: "_blank", rel: "noopener" }, `Ouvrir ${nom}`),
-          creer("button", { type: "button", class: "secondaire", onclick: (e) => copier(demande, e.target) }, "Copier la demande"))),
-      creer("li", {}, creer("h3", {}, "Envoie-la et réponds"),
-        creer("p", {}, `${nom} te demande ce qui manque : ton adresse, ton PEA si tu en as un, et l'accès à Gmail.`),
-        quoi ? creer("p", { class: "aide" }, `Par prudence, ${quoi} ne ${quoi.includes(" et ") || quoi.startsWith("tes") ? "sont" : "est"} pas dans le lien. Tu peux copier le tout ici et le coller dans la conversation.`) : null,
-        quoi ? creer("div", { class: "boutons" }, creer("button", { type: "button", id: "copier-le-reste", class: "secondaire", onclick: (e) => copier(resteADonner(), e.target) }, "Copier le reste")) : null),
-      creer("li", {}, creer("h3", {}, "Regarde le mail de test"),
-        creer("p", {}, `S'il te convient, dis oui : ${nom} programme la suite. Rien n'est programmé avant ton accord.`))),
-    creer("p", { class: "aide" }, claude
-      ? "Claude te fabrique aussi une page comme celle-ci, reliée à ta newsletter : tu y changeras tes réglages d'un clic."
-      : "Pour changer un réglage plus tard, demande-le dans la conversation, ou reviens ici et copie la demande."));
+// L'adresse à ouvrir, et ce qu'il faut coller une fois là-bas (rien, le plus souvent).
+function versLIA(nom, demande, personnel) {
+  const adresse = (texte) => D.assistants[nom].adresse + encodeURIComponent(texte);
+  if (!personnel && adresse(demande).length <= LIEN_MAX) return { href: adresse(demande), aColler: false };
+  return { href: adresse(`Voici ma demande pour « Mon PEA au quotidien », à coller juste en dessous (${COLLER}) :\n`), aColler: true };
+}
+
+function dessinerCeQuiPart() {
+  const changees = QUESTIONS.filter(estChangee).length;
+  const morceaux = [];
+  if (changees) morceaux.push(`tes ${changees > 1 ? `${changees} réglages choisis` : "réglages"}`);
+  if (portefeuilleReel()) morceaux.push(`ton portefeuille (${enNombre(etat.portefeuille.lignes.length, "ligne")})`);
+  remplir($("ce-qui-part"), morceaux.length ? `Ta demande emporte ${morceaux.join(" et ")}. Le reste garde les valeurs proposées.` : "Tu n'as rien changé : ta newsletter prendra les réglages proposés.");
+  const aFaire = (texte, bouton, action) => remplir($("ce-qui-manque"), texte, " ", creer("button", { type: "button", class: "lien", onclick: action }, bouton));
+  $("ce-qui-manque").hidden = false;
+  if (reponse("pea.a_un_pea") === null) aFaire("Tu n'as pas encore dit si tu as un PEA.", "Répondre", () => { ouvrir("reglages"); window.scrollTo({ top: 0 }); });
+  else if (aUnPea() && !portefeuilleReel()) aFaire("Ton portefeuille est vide : ton IA te le demandera. Tu peux aussi le remplir avant.", "Le remplir", () => { ouvrir("portefeuille"); window.scrollTo({ top: 0 }); });
+  else $("ce-qui-manque").hidden = true;
+}
+
+function dessinerLaVoie(voie) {
+  const { href, aColler } = versLIA(voie.valeur, demandeDInstallation(voie), aDuPersonnel());
+  $(`installer-${voie.valeur}`).href = href;
+  $(`avant-${voie.valeur}`).textContent = [
+    aColler ? `Le clic copie ta demande entière : colle-la dans ${voie.nom} (${COLLER}), puis envoie.` : `${voie.nom} s'ouvre avec ta demande déjà écrite. Il ne reste qu'à l'envoyer.`,
+    voie.avant ?? "",
+  ].join(" ").trim();
+}
+
+// Le clic ouvre l'onglet, on copie juste avant. Même quand tout est dans le lien : si la zone reste vide, il suffit de coller.
+function ouvrirLIA(e, voie) {
+  const demande = demandeDInstallation(voie);
+  const { href, aColler } = versLIA(voie.valeur, demande, aDuPersonnel());
+  const copiee = copierSurLeChamp(demande);
+  choisirVoie(voie.valeur);
+  setTimeout(rafraichir); // une fois l'onglet ouvert
+  const suite = $(`suite-${voie.valeur}`);
+  suite.hidden = false;
+  if (aColler && !copiee) {
+    e.preventDefault();
+    donnerLeTexte(suite, demande, href, voie.nom);
+    return;
+  }
+  remplir(suite,
+    creer("p", { class: "conclusion" }, aColler ? `C'est copié. Dans ${voie.nom}, colle (${COLLER}) et envoie.` : `Envoie la demande dans ${voie.nom}.${copiee ? " La zone de message est vide ? Colle : elle est aussi copiée." : ""}`),
+    creer("p", {}, "Voici ce qui se passe ensuite :"),
+    creer("ol", {},
+      creer("li", {}, `${voie.nom} vérifie qu'il a accès ${voie.acces}. S'il en manque un, il te dit où cliquer. Prends chaque fois le même compte Google.`),
+      creer("li", {}, "Il crée ta feuille de cours dans ton Google Drive, puis t'envoie un mail de test."),
+      creer("li", {}, "Le mail te plaît ? Dis oui, et il programme la suite. Rien n'est programmé avant.")),
+    voie.valeur === "chatgpt" ? creer("details", {}, creer("summary", {}, "Ça bloque ?"), creer("ul", {},
+      creer("li", {}, "« Je ne peux pas lancer de commande » : choisis l'onglet Work. S'il n'y a qu'un onglet, clique sur le nom du modèle et prends « Medium » ou plus. Puis colle de nouveau ta demande."),
+      creer("li", {}, "Il ne trouve pas Google Drive : onglet Plugins, Google Drive, le bouton « + ». OneDrive ne le remplace pas."),
+      creer("li", {}, "Il n'arrive pas à télécharger le programme : ", lienExterne(`${D.depot}/archive/refs/heads/main.zip`, "télécharge ce fichier"), " et joins-le à la conversation."))) : null);
+}
+
+function donnerLeTexte(zone, texte, href, nom) {
+  const champ = creer("textarea", { rows: 6, "aria-label": "Texte à copier", spellcheck: "false" });
+  champ.value = texte;
+  remplir(zone, creer("p", {}, "La copie automatique ne marche pas ici. Copie ce texte, puis ouvre ", lienExterne(href, nom), " et colle-le."), champ);
+  champ.select();
+}
+
+// ------------------------------------------------- changer les réglages d'une newsletter déjà installée
+
+// « Modifier mes réglages », dans un mail : la fin de l'adresse contient les réglages actuels, sans rien de personnel.
+function ouvrirLesReglagesDuMail(code) {
+  let lus = null;
+  try {
+    const octets = Uint8Array.from(atob(code.replaceAll("-", "+").replaceAll("_", "/")), (lettre) => lettre.charCodeAt(0));
+    lus = JSON.parse(new TextDecoder().decode(octets));
+  } catch { /* un lien coupé ou abîmé */ }
+  try { history.replaceState(null, "", location.pathname + location.search); } catch { /* l'adresse garde les réglages, sans gêner */ }
+  if (typeof lus?.reglages !== "object" || lus.reglages === null) {
+    etat.avis = { texte: "Ce lien est coupé : il ne contient plus tes réglages. Rouvre-le depuis ta dernière newsletter.", boutons: [["D'accord", () => { etat.avis = null; dessinerAvis(); }, true]] };
+    dessinerAvis();
+    return;
+  }
+  for (const q of QUESTIONS) {
+    if (q.prive) continue; // jamais dans un lien : ni pour l'écrire, ni pour le croire
+    const valeur = lus.reglages[q.id];
+    ecrire(q.id, valeur !== undefined && reponseValable(q, valeur) ? copie(valeur) : copie(q.defaut));
+  }
+  etat.annulations = [];
+  depart.avec = lus.avec === "chatgpt" ? "chatgpt" : ""; // chez Claude, la personne a sa propre page
+  if (depart.voie === "github") choisirVoie("");
+  garderIci("reglages", JSON.stringify(etat.reglages)); // tout de suite : la page compare ensuite à ces réglages-là
+  noterLesInstalles();
+  choisirEditionDeLApercu();
+  enregistrer("reglages");
+  rafraichir();
+  ouvrir("reglages");
+}
+
+function noterLesInstalles() {
+  depart.installes = copie(reglagesComplets());
+  depart.portefeuille = JSON.stringify(etat.portefeuille);
+  garderIci("installes", JSON.stringify({ installes: depart.installes, avec: depart.avec, portefeuille: depart.portefeuille }));
+}
+function quitterLesChangements() {
+  Object.assign(depart, { installes: null, avec: "", portefeuille: "" });
+  oublierIci("installes");
+}
+
+const questionsChangees = () => QUESTIONS.filter((q) => !SANS_OBJET.includes(q.id) && !pareil(reponse(q.id), lire(q.id, depart.installes) ?? q.defaut));
+const portefeuilleChange = () => portefeuilleReel() && JSON.stringify(etat.portefeuille) !== depart.portefeuille;
+
+function demandeDeChangement() {
+  const changements = Object.fromEntries(questionsChangees().map((q) => [q.id, reponse(q.id)]));
+  const guide = depart.avec ? `« Changer quelque chose » de ${D.depot}/blob/main/installation/avec-chatgpt.md` : `« Plus tard » de ${D.depot}/blob/main/AGENTS.md`;
+  const phrases = ["Change ma newsletter « Mon PEA au quotidien », déjà installée ici.", `Suis la partie ${guide}, puis dis-moi en deux phrases ce qui a changé.`];
+  if (Object.keys(changements).length) phrases.push(JSON.stringify({ changements }));
+  if (portefeuilleChange()) phrases.push(JSON.stringify({ sauvegarde_du: maintenantAParis().jour, documents: { portefeuille: etat.portefeuille } }));
+  return phrases.join("\n");
+}
+
+// Une réponse, telle qu'un humain la lit.
+function direLaReponse(q, valeur) {
+  const libelle = (v) => q.choix?.find((choix) => choix.valeur === v)?.libelle;
+  if (typeof valeur === "boolean") return valeur ? "oui" : "non";
+  if (Array.isArray(valeur)) return valeur.map((v) => libelle(v) ?? v?.nom ?? v).join(", ") || "rien";
+  if (valeur === null || valeur === "") return "vide";
+  if (q.type === "heure") return heureLisible(valeur);
+  if (q.type === "date") return dateCourte(valeur);
+  return libelle(valeur) ?? (typeof valeur === "number" ? `${nombreFr(valeur, valeur % 1 ? 2 : 0)}${q.unite ? ` ${q.unite}` : ""}` : valeur);
+}
+
+function dessinerLesChangements() {
+  const changees = questionsChangees();
+  const nombre = changees.length + (portefeuilleChange() ? 1 : 0);
+  const nom = D.assistants[depart.avec]?.nom ?? "ton IA";
+  $("a-envoyer").hidden = !nombre || ongletActif === "installer";
+  $("a-envoyer").textContent = `Envoyer ${enNombre(nombre, "changement")}`;
+  $("resume-changements").textContent = nombre
+    ? `Ta newsletter ne les connaît pas encore. Un clic les envoie à ${nom}, qui les applique au prochain mail.`
+    : "Rien n'a changé pour l'instant. Change ce que tu veux dans l'onglet Réglages, puis reviens ici.";
+  remplir($("liste-changements"), changees.map((q) => creer("li", {}, creer("span", {}, q.question), creer("b", {}, direLaReponse(q, reponse(q.id))))),
+    portefeuilleChange() ? creer("li", {}, creer("span", {}, "Ton portefeuille"), creer("b", {}, enNombre(etat.portefeuille.lignes.length, "ligne"))) : null);
+  $("boutons-changements").hidden = !nombre;
+  const lien = $("envoyer-changements");
+  lien.hidden = !depart.avec;
+  $("copier-changements").hidden = Boolean(depart.avec);
+  if (!nombre) return;
+  if (!depart.avec) { $("avant-changements").textContent = "Colle ensuite le message dans la conversation où ta newsletter a été installée."; return; }
+  const { href, aColler } = versLIA(depart.avec, demandeDeChangement(), portefeuilleChange() || changees.some((q) => q.prive));
+  lien.href = href;
+  lien.textContent = `Envoyer à ${nom}`;
+  $("avant-changements").textContent = aColler ? `Le clic copie le message : colle-le dans ${nom} (${COLLER}), puis envoie.` : `${nom} s'ouvre avec le message déjà écrit. Il ne reste qu'à l'envoyer.`;
+}
+
+function envoyerLesChangements(e) {
+  const demande = demandeDeChangement();
+  const { nom } = D.assistants[depart.avec];
+  const { href, aColler } = versLIA(depart.avec, demande, portefeuilleChange() || questionsChangees().some((q) => q.prive));
+  const copiee = copierSurLeChamp(demande);
+  $("changements-notes").hidden = false;
+  if (aColler && !copiee) {
+    e.preventDefault();
+    donnerLeTexte($("retour-changements"), demande, href, nom);
+  } else $("retour-changements").textContent = `${aColler ? `C'est copié : colle dans ${nom} et envoie.` : `Envoie le message dans ${nom}. S'il n'y est pas, colle-le : il est aussi copié.`} Quand il te répond que c'est noté, clique ici.`;
 }
 
 // ---------------------------------------------------------------------- sans IA, avec GitHub

@@ -4,3 +4,6 @@ exemples/* -text
 *.png binary
 *.xlsx binary
 *.woff2 binary
+donnees/fuseaux/*/* binary
+# Quand GitHub fabrique un ZIP du projet, il écrit dans ce fichier de quel commit il vient.
+moteur/origine.txt export-subst

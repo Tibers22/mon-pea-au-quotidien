@@ -12,6 +12,7 @@ CHEMIN_QUESTIONS = DOSSIER_PROJET / "questionnaire" / "questions.json"
 CHEMIN_REGLAGES = DOSSIER_PROJET / "mes-donnees" / "reglages.json"
 
 LIENS = ["tableau_de_bord", "feuille_de_cours"]
+IA_CONNUES = ["claude", "chatgpt"]
 
 MODELE_ADRESSE = re.compile(r"^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$")
 MODELE_HEURE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -64,6 +65,11 @@ def completer(reglages):
     # et si la newsletter arrive dans une autre boîte que celle qu'elle relit (sinon, le mail propose d'y répondre).
     for nom in ("pieces_jointes", "autre_boite"):
         ecrire_valeur(complet, "installation." + nom, lire_valeur(reglages, "installation." + nom) is True)
+    # Elle dit aussi qui elle est : les boutons des mails et de la page ouvrent alors la bonne.
+    assistant = lire_valeur(reglages, "installation.assistant", "")
+    if assistant not in IA_CONNUES:
+        assistant = ""
+    ecrire_valeur(complet, "installation.assistant", assistant)
     return complet
 
 
@@ -128,6 +134,8 @@ def verifier_reponse(question, valeur):
             return f"{nom} : il faut répondre true (oui) ou false (non)."
 
     elif genre == "adresse":
+        if valeur == "":
+            return f"{nom} : il manque l'adresse mail où envoyer la newsletter. Avec Gmail relié, prends celle du compte."
         if not isinstance(valeur, str) or not MODELE_ADRESSE.match(valeur):
             return f"{nom} : « {valeur} » n'est pas une adresse mail valide."
 

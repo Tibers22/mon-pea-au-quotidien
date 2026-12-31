@@ -108,9 +108,10 @@ def texte_en_ligne():
         return None
 
 
-def plus_recente(installee=VERSION):
-    """La fiche de la nouvelle version, ou None."""
-    texte = texte_en_ligne()
+def plus_recente(installee=VERSION, texte=None):
+    """La fiche de la nouvelle version, ou None. « texte » : NOUVEAUTES.md, s'il a déjà été lu."""
+    if texte is None:
+        texte = texte_en_ligne()
     if texte is None:
         return None
     return depuis_la_version(lire_les_nouveautes(texte), installee)

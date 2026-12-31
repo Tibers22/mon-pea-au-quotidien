@@ -201,8 +201,10 @@ function dessinerLEnvoi() {
   zone.hidden = etat.mode === "attente";
   if (zone.hidden) return;
   if (etat.mode === "local") {
-    remplirEnGardantLaPlace(zone, creer("div", { class: "mode-emploi" }, creer("p", {}, "Quand tes réglages te conviennent, installe ta newsletter : avec Claude, avec ChatGPT, ou sans IA."),
-      creer("div", { class: "boutons" }, creer("button", { type: "button", id: "aller-installer", class: "secondaire", onclick: () => { ouvrir("installer"); window.scrollTo({ top: 0 }); } }, "Installer"))));
+    const phrase = pourChanger() ? "Quand tes réglages te conviennent, envoie tes changements : ta newsletter ne les connaît pas encore."
+      : "Quand tes réglages te conviennent, installe ta newsletter : avec Claude, avec ChatGPT, ou sans IA.";
+    remplirEnGardantLaPlace(zone, creer("div", { class: "mode-emploi" }, creer("p", {}, phrase),
+      creer("div", { class: "boutons" }, creer("button", { type: "button", id: "aller-installer", class: "secondaire", onclick: () => { ouvrir("installer"); window.scrollTo({ top: 0 }); } }, pourChanger() ? "Voir mes changements" : "Installer"))));
     return;
   }
   const occupe = Boolean(branchement.occupe);

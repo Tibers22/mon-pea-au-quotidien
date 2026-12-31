@@ -14,6 +14,7 @@ douteux : il est affiché avec une réserve et ne déclenche jamais d'alerte.
 import csv
 import io
 import json
+import socket
 import urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -29,6 +30,8 @@ FUSEAUX = {
     "HEL": "Europe/Helsinki", "ELI": "Europe/Lisbon", "LON": "Europe/London",
 }
 NEW_YORK = ZoneInfo("America/New_York")
+SITE_DE_YAHOO = "query1.finance.yahoo.com"
+SANS_INTERNET = "Yahoo Finance est injoignable : ce terminal n'a pas accès à Internet. Prends les cours dans la feuille Google."
 VARIATION_SUSPECTE = 30.0
 
 INDICES = [
@@ -115,18 +118,46 @@ def creer_cours(nom, code, dernier, veille, moment, devise, source):
 
 # ------------------------------------------------- source 1 : Google Sheets
 
-def lignes_de_la_feuille(texte):
-    """Accepte la réponse JSON du connecteur Google Sheets ou un CSV."""
-    texte = texte.strip()
-    if texte.startswith("{") or texte.startswith("["):
-        contenu = json.loads(texte)
-        if isinstance(contenu, dict):
-            return contenu.get("values", [])
-        return contenu
+def tableaux_de(contenu):
+    """Les tableaux cachés dans la réponse d'un outil, quel que soit son emballage. Un tableau est une liste de lignes.
+
+    Le connecteur de Claude répond {"values": [[…]]}. Celui de ChatGPT peut l'emballer autrement, ou ne donner que les lignes.
+    """
+    if isinstance(contenu, dict):
+        if isinstance(contenu.get("values"), list):
+            return [contenu["values"]]
+        contenu = list(contenu.values())
+    elif not isinstance(contenu, list):
+        return []
+    elif contenu and isinstance(contenu[0], list):
+        return [contenu]
+    trouves = []
+    for element in contenu:
+        trouves += tableaux_de(element)
+    return trouves
+
+
+def lignes_du_csv(texte):
+    """Un export en CSV, ou des cases copiées depuis un tableur (séparées par des tabulations ou des points-virgules)."""
+    separateur = ","
+    for autre in ("\t", ";"):
+        if texte.count(autre) > texte.count(separateur):
+            separateur = autre
     lignes = []
-    for ligne in csv.reader(io.StringIO(texte)):
+    for ligne in csv.reader(io.StringIO(texte), delimiter=separateur):
         lignes.append(ligne)
     return lignes
+
+
+def lignes_de_la_feuille(texte):
+    """Accepte la réponse JSON d'un connecteur Google Sheets ou un CSV."""
+    texte = texte.strip()
+    if texte.startswith("{") or texte.startswith("["):
+        lignes = []
+        for tableau in tableaux_de(json.loads(texte)):
+            lignes += tableau
+        return lignes
+    return lignes_du_csv(texte)
 
 
 def lire_feuille_de_cours(texte):
@@ -208,12 +239,25 @@ def moment_yahoo(valeur):
     return valeur.to_pydatetime().astimezone(PARIS)
 
 
+def yahoo_est_joignable():
+    """Faux si ce terminal n'a pas accès à Internet : inutile alors d'installer quoi que ce soit."""
+    if urllib.request.getproxies().get("https"):
+        return True  # derrière un relais, c'est lui qui trouve les adresses
+    try:
+        socket.getaddrinfo(SITE_DE_YAHOO, 443)
+    except OSError:
+        return False
+    return True
+
+
 def lire_yfinance(valeurs):
     """Demande les cours un par un à yfinance. Une valeur en échec n'arrête pas les autres."""
     try:
         import yfinance
     except ImportError:
-        raise ErreurClaire("Pas de feuille de cours et yfinance n'est pas installé : pip install yfinance")
+        if not yahoo_est_joignable():
+            raise ErreurClaire(SANS_INTERNET)
+        raise ErreurClaire("Yahoo Finance est joignable, mais la bibliothèque yfinance n'est pas installée : pip install -r requirements-yahoo.txt")
 
     resultat = {}
     for valeur in valeurs:
@@ -237,7 +281,12 @@ def lire_yfinance(valeurs):
             except Exception as erreur:  # Yahoo change souvent : aucune panne ne doit bloquer l'envoi.
                 print(f"  yfinance n'a pas répondu pour {valeur['nom']} : {type(erreur).__name__}")
         resultat[code] = creer_cours(valeur["nom"], code, dernier, veille, moment, devise, "Yahoo Finance")
-    return resultat
+    for fiche in resultat.values():
+        if fiche["cours"] is not None:
+            return resultat
+    if not yahoo_est_joignable():
+        raise ErreurClaire(SANS_INTERNET)
+    raise ErreurClaire("Yahoo Finance répond, mais ne donne aucun cours. Réessaie plus tard, ou prends les cours dans la feuille Google.")
 
 
 # ---------------------------------------------------------------- fraîcheur

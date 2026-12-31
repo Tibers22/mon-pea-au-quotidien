@@ -15,6 +15,9 @@ SECRETS = [
     "RESEND_CLE", "RESEND_EXPEDITEUR", "BREVO_CLE", "BREVO_EXPEDITEUR",
     "MAIL_MOT_DE_PASSE", "MAIL_EXPEDITEUR", "MAIL_SERVEUR", "MAIL_PORT", "FEUILLE_DE_COURS",
 ]
+for nom in list(os.environ):
+    if nom.startswith("GITHUB_"):
+        del os.environ[nom]  # sur les machines de GitHub, le programme se croirait dans la copie d'une personne
 os.environ["NEWSLETTER_DEPOT"] = "non"  # aucun test ne va chercher une nouvelle version sur Internet
 for nom in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
     os.environ[nom] = "http://127.0.0.1:9"  # une adresse où rien ne répond : les tests donnent le même résultat partout, sans vrais titres de presse

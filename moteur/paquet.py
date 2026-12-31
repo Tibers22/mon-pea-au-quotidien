@@ -1,7 +1,7 @@
-"""Le programme en petits documents, à ranger dans la base privée du tableau de bord.
+"""Le programme en un seul paquet, à ranger chez la personne : la base privée de sa page avec Claude, sa bibliothèque avec ChatGPT.
 
 La tâche planifiée reprend le programme là, sans rien télécharger : la version ne change que si
-la personne le décide. Chaque document a son empreinte, vérifiée avant de servir.
+la personne le décide. Chaque paquet a son empreinte, vérifiée avant de servir.
 """
 
 import base64
@@ -12,6 +12,7 @@ import lzma
 import re
 import subprocess
 import tarfile
+import zipfile
 from pathlib import Path
 
 from moteur.outils import ErreurClaire
@@ -20,21 +21,27 @@ from moteur.outils import ErreurClaire
 INUTILES = [
     ".git", ".github", "assistant", "docs", "exemples", "google-sheets", "installation", "mes-donnees", "sortie", "tableau-de-bord", "tests",
 ]
+# Avec ChatGPT, les guides partent aussi : une nouvelle conversation les retrouve sans Internet.
+INUTILES_EN_ZIP = [".git", ".github", "docs", "mes-donnees", "sortie", "tableau-de-bord", "tests"]
+ORIGINE = Path("moteur") / "origine.txt"  # GitHub y écrit le numéro du commit quand il fabrique un ZIP (voir .gitattributes)
+MODELE_DE_COMMIT = re.compile(r"[0-9a-f]{40}")
 FORMAT = "archive tar.xz, encodée en base64 dans le champ archive"
 TAILLE_MAX = 245_000  # la base refuse un document de plus de 256 Kio
 MORCEAU = 180_000
 CONSIGNES = Path("installation") / "taches"
 
 
-def fichiers_du_programme(dossier):
+def fichiers_du_programme(dossier, inutiles=INUTILES, avec_les_guides=False):
     """Les fichiers que la tâche planifiée utilise, rangés par nom."""
     chemins = [dossier / "mes-donnees" / "LISEZMOI.md"]
     for chemin in dossier.rglob("*"):
-        morceaux = chemin.relative_to(dossier).parts
-        if not chemin.is_file() or morceaux[0] in INUTILES or "__pycache__" in morceaux:
+        relatif = chemin.relative_to(dossier)
+        if not chemin.is_file() or relatif.parts[0] in inutiles or "__pycache__" in relatif.parts:
             continue
-        if chemin.name.startswith(".") or (len(morceaux) == 1 and chemin.suffix == ".md"):
-            continue  # les guides et les fichiers cachés restent dans le dépôt
+        if chemin.name.startswith(".") or relatif == ORIGINE:
+            continue
+        if len(relatif.parts) == 1 and chemin.suffix == ".md" and not avec_les_guides:
+            continue  # les guides restent dans le dépôt
         chemins.append(chemin)
     return sorted(chemins)
 
@@ -50,6 +57,22 @@ def empaqueter(dossier):
             fiche.mode = 0o644
             archive.addfile(fiche, io.BytesIO(contenu))
     octets = lzma.compress(tampon.getvalue(), preset=9)
+    return octets, hashlib.sha256(octets).hexdigest()
+
+
+def empaqueter_en_zip(dossier, commit):
+    """Le même programme, avec ses guides, dans un fichier ZIP qui porte son numéro de commit : (octets, empreinte)."""
+    tampon = io.BytesIO()
+    with zipfile.ZipFile(tampon, "w") as archive:
+        contenus = [(ORIGINE.as_posix(), (commit + "\n").encode("ascii"))]
+        for chemin in fichiers_du_programme(dossier, INUTILES_EN_ZIP, True):
+            contenus.append((chemin.relative_to(dossier).as_posix(), chemin.read_bytes()))
+        for nom, contenu in contenus:
+            fiche = zipfile.ZipInfo("mon-pea/" + nom, date_time=(2026, 1, 1, 0, 0, 0))
+            fiche.compress_type = zipfile.ZIP_DEFLATED
+            fiche.external_attr = 0o644 << 16
+            archive.writestr(fiche, contenu, compresslevel=9)
+    octets = tampon.getvalue()
     return octets, hashlib.sha256(octets).hexdigest()
 
 
@@ -81,14 +104,24 @@ def version_du_dossier(dossier):
 
 
 def commit_du_dossier(dossier):
-    """Le numéro du commit de cette copie, ou une erreur si ce n'est pas une copie du dépôt."""
+    """Le numéro du commit de cette copie : écrit dans le ZIP de GitHub, ou connu de Git après un « git clone »."""
+    if (dossier / ORIGINE).exists():
+        ecrit = (dossier / ORIGINE).read_text(encoding="utf-8").strip()
+        if MODELE_DE_COMMIT.fullmatch(ecrit):
+            return ecrit
     try:
-        resultat = subprocess.run(["git", "-C", str(dossier), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30)
+        resultat = subprocess.run(
+            ["git", "-C", str(dossier), "rev-parse", "--show-toplevel", "HEAD"], capture_output=True, text=True, timeout=30,
+        )
     except (OSError, subprocess.TimeoutExpired):
         resultat = None
     if resultat is None or resultat.returncode != 0:
-        raise ErreurClaire("Lance cette commande dans une copie du dépôt, faite avec « git clone ».")
-    return resultat.stdout.strip()
+        raise ErreurClaire("Je ne trouve pas le numéro de cette version. Reprends le projet avec « git clone », ou avec le ZIP que donne GitHub.")
+    lignes = resultat.stdout.splitlines()
+    if Path(lignes[0]).resolve() != Path(dossier).resolve():
+        # Un dossier posé dans une autre copie Git : ce numéro serait celui de l'autre projet.
+        raise ErreurClaire("Ce dossier est posé dans la copie d'un autre projet. Mets-le à part, puis relance.")
+    return lignes[-1]
 
 
 # --------------------------------------------------- la consigne de la tâche planifiée

@@ -6,10 +6,10 @@ Le projet n'a ni serveur, ni compte, ni statistiques. Personne ne reçoit tes do
 
 | Donnée | Où elle est | Qui la voit |
 |---|---|---|
-| Réglages, portefeuille et ses six dernières versions, historique, texte des anciennes newsletters | Avec Claude, la base du tableau de bord, sur ton compte. Avec ChatGPT, un fichier de ta bibliothèque | Toi et ton IA. Même si tu partages la page, les autres ne voient pas ces données |
+| Réglages, portefeuille et ses six dernières versions, historique, texte des anciennes newsletters | Avec Claude, la base du tableau de bord, sur ton compte. Avec ChatGPT, le fichier `mon-pea-donnees.json` de ta bibliothèque | Toi et ton IA. Même si tu partages la page, les autres ne voient pas ces données |
 | Captures d'écran, photos, PDF | Dans la conversation où tu les donnes. Déposées dans le tableau de bord, elles partent vers Claude pour être lues et la page n'en garde aucune copie | Toi et ton IA |
 | Noms et codes de tes valeurs | Ta feuille de cours, dans ton Google Drive. Avec les alertes, elle contient aussi tes prix à surveiller, tes raisons et ta règle | Toi. Aucune quantité, aucun prix d'achat |
-| Adresse mail | Le tableau de bord, et la feuille de cours si tu actives les alertes | Toi |
+| Adresse mail | Avec tes réglages, et dans la feuille de cours, pour les alertes | Toi |
 | Mot de passe ou clé d'envoi | Il n'y en a pas : la newsletter part du Gmail relié à ton IA | Personne |
 
 Avant d'envoyer une capture, cache ton nom et ton numéro de compte : ils ne servent à rien ici.
@@ -24,7 +24,9 @@ Ton IA lit ton portefeuille pour écrire la newsletter, mais le résumé qu'on l
 
 La page ouverte à tous ([tibers22.github.io/mon-pea-au-quotidien](https://tibers22.github.io/mon-pea-au-quotidien/)) n'est reliée à rien. Tes choix, et ton portefeuille si tu l'y écris, restent dans ton navigateur. Elle ne compte pas les visites et ne pose pas de cookie, mais GitHub, qui l'héberge, voit passer les adresses des visiteurs comme tout hébergeur.
 
-Quand elle te renvoie vers Claude ou ChatGPT, l'adresse du lien contient ton style, tes horaires et tes rubriques. Elle ne contient ni ton adresse, ni ton prénom, ni ton portefeuille, ni un texte que tu as écrit : tu les donnes toi-même ensuite, si tu veux.
+Quand tu cliques sur « Installer avec Claude » ou « avec ChatGPT », l'adresse du lien contient ton style, tes horaires et tes rubriques. Elle ne contient ni ton adresse, ni ton prénom, ni ton portefeuille, ni un texte que tu as écrit, car une adresse reste dans l'historique du navigateur. Si tu en as donné, la page copie ta demande au lieu de la mettre dans le lien, et c'est toi qui la colles.
+
+Avec ChatGPT, « Modifier mes réglages », en bas de tes mails, ouvre cette page sur tes réglages actuels. Ils sont dans l'adresse, avec la même règle : rien de personnel. Et ils viennent après un signe « # » : cette partie reste dans ton navigateur, GitHub ne la reçoit pas.
 
 Elle ne parle à un autre site que dans deux cas : quand tu lui donnes l'adresse de ta copie, elle demande à GitHub si cette copie est publique, pour t'avertir. Et quand tu déposes un fichier Excel, elle télécharge de quoi le lire. Le fichier, lui, ne quitte pas ton navigateur.
 

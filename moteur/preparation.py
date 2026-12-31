@@ -11,6 +11,7 @@ from datetime import timedelta
 
 from moteur import PAGE_D_ESSAI
 from moteur.a_noter import a_noter, regle_a_relire, repere_de
+from moteur.adresses import adresse_des_reglages
 from moteur.astuces import astuce_de_la_semaine
 from moteur.calculs import suivi_plafond, valoriser
 from moteur.calendrier import derniere_seance, raison_fermeture, seance_courte, seance_ouverte
@@ -161,7 +162,9 @@ def preparer(reglages, portefeuille, cours, journal, moment, edition=None, calen
     if donnees["lien_tableau_de_bord"]:
         donnees["lien_ecouter"] = f"{donnees['lien_tableau_de_bord'].split('#')[0]}#ecouter-{jour.isoformat()}"
     elif os.environ.get("GITHUB_REPOSITORY"):  # mode GitHub : les réglages se changent sur la page ouverte à tous
-        donnees["lien_tableau_de_bord"] = f"{PAGE_D_ESSAI}#installer"
+        donnees["lien_tableau_de_bord"] = f"{PAGE_D_ESSAI}#sans-ia"
+    else:  # ChatGPT ou une autre IA : la même page, ouverte sur les réglages actuels
+        donnees["lien_tableau_de_bord"] = adresse_des_reglages(reglages)
     if a_un_pea(reglages):
         ajouter_les_valeurs_suivies(donnees, reglages, portefeuille, cours)
     if avec_pea or (donnees["rappel"] and donnees["rappel"]["genre"] == "vide"):

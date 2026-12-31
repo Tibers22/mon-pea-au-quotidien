@@ -27,6 +27,7 @@ LU_PAR_UNE_IA = (
     "Ton IA sait le lire : elle suit redaction/lire-un-portefeuille.md. "
     "Sans IA, demande un export Excel ou CSV à ton courtier, ou tape tes lignes."
 )
+SANS_EXCEL = "Si c'est impossible, une IA peut ouvrir le fichier elle-même et écrire la fiche décrite dans redaction/lire-un-portefeuille.md."
 LIGNES_ENTETE_MAX = 40
 TAILLE_MAX = 5_000_000
 
@@ -182,7 +183,10 @@ def tableau_depuis_texte(texte):
 
 def tableaux_depuis_xlsx(contenu):
     """Lit toutes les feuilles d'un fichier .xlsx."""
-    from openpyxl import load_workbook
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        raise ErreurClaire("Pour lire un fichier Excel, installe openpyxl : pip install -r requirements.txt. " + SANS_EXCEL)
 
     classeur = load_workbook(io.BytesIO(contenu), read_only=True, data_only=True)
     tableaux = []
@@ -199,7 +203,7 @@ def tableaux_depuis_xls(contenu):
     try:
         import xlrd
     except ImportError:
-        raise ErreurClaire("Pour lire un ancien fichier .xls, installe xlrd : pip install xlrd")
+        raise ErreurClaire("Pour lire un ancien fichier .xls, installe xlrd : pip install -r requirements.txt. " + SANS_EXCEL)
 
     classeur = xlrd.open_workbook(file_contents=contenu)
     tableaux = []

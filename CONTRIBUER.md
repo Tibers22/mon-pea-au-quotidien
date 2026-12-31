@@ -18,6 +18,8 @@
 
 ## Essayer sans rien envoyer
 
+Python 3.11 ou plus suffit. `requirements.txt` n'est là que pour lire un portefeuille en Excel, comme dans cet exemple :
+
 ```
 pip install -r requirements.txt
 cp exemples/reglages-avec-pea.json mes-donnees/reglages.json
@@ -64,7 +66,7 @@ Tout part de la branche `main` : ce qui y est, avec un nouveau numéro, est prop
 1. Change `VERSION` dans `moteur/__init__.py` : le dernier nombre pour une correction, celui du milieu pour une nouveauté.
 2. Ajoute la version en haut de `NOUVEAUTES.md`, avec la même forme que les autres. Une ligne par changement, en français courant : c'est ce que les gens lisent dans leur mail et sur leur page. S'ils doivent refaire quelque chose à la main, écris une ligne « À refaire après l'installation : », par exemple recopier le script Google.
 3. Relance `python tableau-de-bord/construire.py`, puis tous les tests, et `python docs/fabriquer_images.py` si l'apparence a changé.
-4. Fusionne dans `main`. C'est tout : ni étiquette, ni « Release ».
+4. Fusionne dans `main`. C'est ce qui prévient tout le monde. Une « Release » sur GitHub n'est là que pour ceux qui regardent le dépôt : reprends-y les lignes de `NOUVEAUTES.md`.
 
 Les personnes déjà installées gardent leur version tant qu'elles n'ont pas dit oui. Une nouvelle version doit donc savoir lire les données de l'ancienne : ne renomme pas un réglage, ajoute-en un.
 
@@ -79,5 +81,5 @@ Dans une copie du projet que tu publies toi-même, change `DEPOT` et `PAGE_D_ESS
 - Des boucles simples plutôt que des écritures condensées : le code doit rester lisible par quelqu'un qui débute en Python.
 - Une fonction, une tâche, une phrase qui dit pourquoi.
 - Un message d'erreur dit quoi faire, en français courant.
-- Cinq fichiers du tableau de bord ont un jumeau en Python : `portefeuille.js` (`moteur/portefeuille.py`), `controle.js` (`moteur/controle.py`), `operations.js` (`moteur/operations.py`), `apparence.js` (`moteur/styles.py`) et `calendrier.js` (`moteur/rythme.py`). Change les deux, un test compare leurs résultats. Dans `branchements.js`, deux fonctions en ont un aussi : celle qui remplit la consigne (`moteur/paquet.py`) et celle qui compare deux versions (`moteur/nouveautes.py`).
+- Cinq fichiers du tableau de bord ont un jumeau en Python : `portefeuille.js` (`moteur/portefeuille.py`), `controle.js` (`moteur/controle.py`), `operations.js` (`moteur/operations.py`), `apparence.js` (`moteur/styles.py`) et `calendrier.js` (`moteur/rythme.py`). Change les deux, un test compare leurs résultats. Dans `branchements.js`, deux fonctions en ont un aussi : celle qui remplit la consigne (`moteur/paquet.py`) et celle qui compare deux versions (`moteur/nouveautes.py`). Dans `installer.js`, celle qui relit les réglages d'un lien écrit par `moteur/adresses.py`.
 - Jamais de vrai portefeuille, d'adresse ou de clé dans un exemple ou un test.

@@ -44,7 +44,7 @@ python newsletter.py feuille
 
 La première commande donne la liste des documents à enregistrer dans la base de la page. Fais-le à partir des fichiers (`db_write_files`), sans recopier leur contenu. Elle écrit aussi la consigne de la tâche planifiée et donne son horaire.
 
-La seconde donne les cases à écrire dans la feuille de cours. Relis ensuite `Cours!A4:H54` : un cours « n/d » veut dire que le code est faux. Sans PEA, la feuille ne contient que les indices.
+La seconde donne les cases à écrire dans la feuille de cours. Relis ensuite `Cours!A4:H54`, copie la réponse dans un fichier et lance `python newsletter.py importer FICHIER` : la commande dit combien de cours elle a lus, et le mail de test le répétera. Un cours « n/d » veut dire que le code est faux. Sans PEA, la feuille ne contient que les indices.
 
 | Document | Contenu | Qui l'écrit ensuite |
 |---|---|---|

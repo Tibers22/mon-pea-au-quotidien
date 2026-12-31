@@ -40,7 +40,7 @@
     <button role="tab" id="onglet-historique" aria-controls="historique" aria-selected="false">Historique</button>
     <button role="tab" id="onglet-installer" aria-controls="installer" aria-selected="false" hidden>Installer</button>
   </div>
-  <div id="etat"><span id="texte-etat" role="status">Chargement…</span><button id="annuler" class="lien" hidden>Annuler</button></div>
+  <div id="etat"><span id="texte-etat" role="status">Chargement…</span><button id="annuler" class="lien" hidden>Annuler</button><button type="button" id="a-envoyer" class="principal" hidden></button></div>
 </nav>
 
 <div id="avis" role="status" hidden></div>
@@ -219,11 +219,24 @@
   <section id="installer" class="vue" role="tabpanel" aria-labelledby="onglet-installer" hidden>
     <div class="deux">
       <div>
-        <h2>Installer ta newsletter</h2>
-        <p class="chapo">Tes réglages sont prêts. Il reste une question : qui l'écrit ?</p>
-        <form id="voies" onsubmit="return false"></form>
+        <div id="changements" hidden>
+          <h2>Appliquer tes changements</h2>
+          <p id="resume-changements" class="chapo"></p>
+          <ul id="liste-changements" class="lues"></ul>
+          <div id="boutons-changements">
+            <div class="boutons"><a class="bouton" id="envoyer-changements" target="_blank" rel="noopener"></a><button type="button" id="copier-changements" class="secondaire">Copier le message</button></div>
+            <p id="avant-changements" class="aide"></p>
+          </div>
+          <div id="retour-changements" class="conclusion" role="status"></div>
+          <div class="boutons"><button type="button" id="changements-notes" class="secondaire" hidden>C'est noté</button><button type="button" id="nouvelle-installation" class="lien">Installer une autre newsletter</button></div>
+        </div>
 
-        <div id="voie-ia" hidden></div>
+        <div id="premiere-installation">
+        <h2>Installer ta newsletter</h2>
+        <p class="chapo">Choisis qui l'écrit. Un clic ouvre son site, avec ta demande déjà prête.</p>
+        <p id="ce-qui-part" class="aide"></p>
+        <p id="ce-qui-manque" hidden></p>
+        <div id="voies"></div>
 
         <div id="voie-github" hidden>
           <p>GitHub est un site gratuit qui garde des programmes et sait les lancer à heure fixe. Tu y crées une copie privée de ce projet et tu y ranges tes réglages. Chaque heure, une machine de GitHub regarde si c'est le moment. Si oui, elle fabrique ton mail et te l'envoie depuis ta propre boîte. Ton ordinateur peut rester éteint.</p>
@@ -274,6 +287,7 @@
             <p class="aide">Tout est aussi dans le <a data-projet="/blob/main/installation/4-mode-github.md" target="_blank" rel="noopener">guide complet</a>.</p>
           </div>
           <p id="retour-github" class="conclusion" role="status"></p>
+        </div>
         </div>
       </div>
     </div>

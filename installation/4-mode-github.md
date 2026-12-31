@@ -17,7 +17,7 @@ Ce que tu perds sans IA : l'actualité n'est pas expliquée, tu reçois des titr
 
 ## Installer, en quatre étapes
 
-**Le plus simple est de te laisser guider** : ouvre la [page des réglages](https://tibers22.github.io/mon-pea-au-quotidien/), choisis ce que tu veux, puis va dans l'onglet Installer et choisis « Personne : sans IA, avec GitHub ». Ses boutons ouvrent chaque fois le bon écran et copient ce qu'il faut y coller. Compte dix minutes, une seule fois.
+**Le plus simple est de te laisser guider** : ouvre la [page des réglages](https://tibers22.github.io/mon-pea-au-quotidien/), choisis ce que tu veux, puis va dans l'onglet Installer, « Sans IA, avec GitHub », « Voir les étapes ». Ses boutons ouvrent chaque fois le bon écran et copient ce qu'il faut y coller. Compte dix minutes, une seule fois.
 
 Voici les mêmes étapes, si tu veux les suivre à la main ou savoir ce que font les boutons.
 

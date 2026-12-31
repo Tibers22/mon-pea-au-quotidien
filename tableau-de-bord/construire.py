@@ -23,6 +23,7 @@ DOSSIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(DOSSIER.parent))
 
 from moteur import DEPOT, VERSION  # noqa: E402
+from moteur.adresses import ASSISTANTS  # noqa: E402
 from moteur.briques import propre  # noqa: E402
 from moteur.calendrier import PARIS, derniere_seance  # noqa: E402
 from moteur.contenu import ACTUALITES_PAR_DUREE  # noqa: E402
@@ -173,6 +174,7 @@ def donnees_inventees(avec_pea, edition="quotidienne", reglages=None):
     moment = datetime.combine(jour, time(7, 15), PARIS)
     donnees = preparer(complets, portefeuille, cours_inventes(jour), journal_invente(jour), moment, edition, calendrier_invente(jour))
     donnees["lien_ecouter"] = "https://example.com/ecouter"
+    donnees["lien_tableau_de_bord"] = "https://example.com/reglages"
     donnees["astuce"] = {"id": "", "texte": [
         "Après un achat, écris « acheté 5 Air Liquide à 172 € » : je recalcule tout.", "Après un achat, écrivez « acheté 5 Air Liquide à 172 € » : je recalcule tout.",
     ]}
@@ -324,9 +326,13 @@ def donnees_de_la_page():
     mouvements = {}
     for (paire, fond), couleurs in MOUVEMENTS.items():
         mouvements[f"{paire}_{fond}"] = couleurs
+    assistants = {}
+    for cle, (nom, adresse) in ASSISTANTS.items():
+        assistants[cle] = {"nom": nom, "adresse": adresse}
     return {
         "version": f"v{VERSION}",
         "depot": DEPOT,
+        "assistants": assistants,
         "questions": lire_json(DOSSIER_PROJET / "questionnaire" / "questions.json")["questions"],
         "profils": lire_json(DOSSIER_PROJET / "questionnaire" / "profils.json")["profils"],
         "colonnes": lire_json(DOSSIER_PROJET / "donnees" / "colonnes.json"),

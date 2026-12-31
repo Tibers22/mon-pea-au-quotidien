@@ -4,6 +4,7 @@ Elle sert aux messageries qui n'affichent pas le HTML, elle aide le mail à évi
 les spams, et le tableau de bord la garde pour relire une ancienne édition.
 """
 
+from moteur.adresses import REPERE_DES_REGLAGES
 from moteur.blocs import achat_en_clair, fonds_sans_cotation, note_du_jour
 from moteur.portefeuille import enumerer
 from moteur.outils import (
@@ -339,5 +340,6 @@ def ajouter_pied(lignes, donnees):
     """L'avertissement et le lien vers les réglages."""
     lignes.append("")
     lignes.append(dire(donnees, "avertissement"))
-    if donnees.get("lien_tableau_de_bord"):
-        lignes.append("Modifier mes réglages : " + donnees["lien_tableau_de_bord"])
+    adresse = donnees.get("lien_tableau_de_bord") or ""
+    if adresse and REPERE_DES_REGLAGES not in adresse:  # ce lien-là porte tous les réglages : illisible en texte
+        lignes.append("Modifier mes réglages : " + adresse)

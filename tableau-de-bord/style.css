@@ -265,8 +265,24 @@ a.bouton{display:inline-grid;place-items:center;min-height:44px;padding:9px 18px
 
 /* ---------- installer, hors de Claude */
 #installer h2+.chapo{margin-top:8px}
+#premiere-installation>*+*,#changements>*+*{margin-top:18px}
+#changements[hidden]+#premiere-installation{margin-top:0}
+#ce-qui-part{font-size:15px}
+#voies{border-top:1px solid var(--trait)}
+.voie{display:grid;gap:10px;justify-items:start;padding:24px 0;border-bottom:1px solid var(--trait)}
+.voie h3{font:700 21px/1.2 var(--titres)}
+.voie .bouton,.voie>button{margin-top:4px}
+.suite{width:100%;background:var(--panneau);border-radius:10px;padding:18px 20px;display:grid;gap:10px}
+.suite ol,.suite ul{padding-left:22px;display:grid;gap:6px}
+.suite details{padding:0;background:none}
+.suite a,#retour-changements a{color:var(--vive)}
+#liste-changements b{text-align:right}
+#retour-changements:empty{display:none}
+#boutons-changements>*+*{margin-top:10px}
+#a-envoyer{min-height:38px;padding:6px 14px}
+#texte-etat:empty{margin-right:-12px}
 .etapes>li>label{font-size:14px;font-weight:600}
-#voie-ia>*+*,#voie-github>*+*{margin-top:18px}
+#voie-github>*+*{margin-top:18px}
 .etapes{list-style:none;padding:0;counter-reset:etape;display:grid;gap:30px}
 .etapes>li{counter-increment:etape;position:relative;padding-left:52px;display:grid;gap:12px;justify-items:start}
 .etapes>li>*{max-width:100%}

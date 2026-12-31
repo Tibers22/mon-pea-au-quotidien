@@ -2,7 +2,7 @@
 
 Utilisation : python newsletter.py COMMANDE
 
-  importer FICHIER...          range ce que l'IA a lu : tableau de bord, feuille de cours ou sauvegarde
+  importer FICHIER...          range ce que l'IA a lu : tableau de bord, feuille de cours, sauvegarde ou changements
   sauvegarder                  met toutes les données de la personne dans un seul fichier
   feuille                      dit ce qu'il faut écrire dans la feuille de cours
   verifier                     contrôle les réglages
@@ -30,6 +30,8 @@ Utilisation : python newsletter.py COMMANDE
 
   installer --page … --slug … --feuille …
                                avec Claude : les documents à ranger et la consigne de la tâche planifiée
+  installer --avec chatgpt --feuille …
+                               avec ChatGPT : les deux fichiers à ranger et la consigne de la tâche planifiée
 
   passage [--pour QUOI]        mode GitHub : dit ce qu'il y a à faire à ce passage, sans rien envoyer
   faire QUOI                   mode GitHub : le fait, puis range le journal dans la copie privée
@@ -76,7 +78,7 @@ from moteur.envoi import destinataire, envoyer
 from moteur.historique import prix_fiables
 from moteur.importation import ecritures_pour_la_feuille, etat_du_script, importer, valeurs_sans_code
 from moteur.mise_en_page import composer_alerte, composer_newsletter_legere, composer_rappel, composer_test
-from moteur.nouveautes import depot, plus_recente, preparer_l_installation, remplacer_le_programme
+from moteur.nouveautes import depot, plus_recente, preparer_l_installation, remplacer_le_programme, texte_en_ligne
 from moteur.operations import (
     CHAMPS, PLAFOND_LE_PLUS_HAUT, ajuster_les_reperes, appliquer, code_connu, doute_sur_le_plafond, noter_un_prix, ouvrir_le_pea,
     suivre_un_retour, trouver_la_ligne,
@@ -84,7 +86,7 @@ from moteur.operations import (
 from moteur.outils import (
     DOSSIER_PROJET, ErreurClaire, compter, date_courte, ecrire_json, ecrire_texte, euros_fr, lire_date, lire_json, majuscule, nombre_fr,
 )
-from moteur.paquet import commit_du_dossier, document_du_code, modele_de_consigne, remplir_la_consigne
+from moteur.paquet import commit_du_dossier, document_du_code, empaqueter_en_zip, modele_de_consigne, remplir_la_consigne
 from moteur.portefeuille import (
     DOSSIER_DONNEES, ce_qui_manque, enumerer, estimer_les_quantites, lire_portefeuille, verifier_lignes,
 )
@@ -109,6 +111,7 @@ from moteur.tournures import dire
 SORTIE = Path(os.environ.get("NEWSLETTER_SORTIE", DOSSIER_PROJET / "sortie")).resolve()
 MAILS = ["newsletter", "alerte", "rappel", "test"]
 MINUTES_D_UNE_DEMANDE = 90  # « Recevoir une newsletter maintenant » ne vaut plus rien ensuite
+JOUR_DES_NOUVEAUTES = 0  # le lundi : le seul jour où l'on demande à l'IA de regarder à notre place
 
 
 # ---------------------------------------------------------------- outils
@@ -256,10 +259,66 @@ def commande_verifier(options):
 
 def commande_importer(options):
     """Range les fichiers lus par l'IA."""
-    trouves = importer(options.fichiers, DOSSIER_DONNEES)
+    changes = []
+    trouves = importer(options.fichiers, DOSSIER_DONNEES, changes)
+    if not trouves:
+        raise ErreurClaire("Je n'ai rien reconnu dans " + enumerer(options.fichiers) + ". Il me faut du JSON, ou la feuille de cours en CSV.")
     print("Importé : " + ", ".join(trouves).replace("_", " "))
-    if "reglages" not in trouves:
+    if "cours" in trouves:
+        dire_si_les_cours_sont_lus()
+    if "changements" in trouves:
+        dire_ce_qui_change(changes)
+    if not (DOSSIER_DONNEES / "reglages.json").exists():
         print("  Attention : pas de réglages dans ces fichiers.")
+
+
+def compter_les_cours(cours):
+    """(valeurs dont le cours est fiable, valeurs demandées). Un taux de change sert aux calculs, ce n'est pas une valeur."""
+    trouves = 0
+    demandes = 0
+    for fiche in cours.values():
+        if fiche["code"].startswith(CHANGE):
+            continue
+        demandes += 1
+        if fiche["reserve"] is None:
+            trouves += 1
+    return trouves, demandes
+
+
+def dire_si_les_cours_sont_lus():
+    """Juste après la lecture de la feuille : l'IA sait tout de suite s'il faut la relire."""
+    trouves, demandes = compter_les_cours(lire_feuille_de_cours((DOSSIER_DONNEES / "cours.json").read_text(encoding="utf-8")))
+    print(f"  Cours lus : {trouves} sur {demandes}.")
+    if trouves == 0:
+        print("  La feuille se remplit peut-être encore : relis-la dans dix secondes.")
+        print("  Si rien ne vient, vérifie que c'est une feuille Google : dans un fichier Excel, les cours ne se calculent pas.")
+
+
+HORAIRES = ["envoi.heure", "envoi.jours", "envoi.jours_choisis", "envoi.bilan"]
+DANS_LA_FEUILLE = ("pea.", "alertes.", "apparence.couleur", "envoi.adresse", "envoi.reprise", "rubriques.graphique")
+
+
+def dire_ce_qui_change(changes):
+    """Ce que l'IA répète à la personne, et ce qu'il lui reste à changer ailleurs."""
+    if not changes:
+        print("  Rien ne change : ces réglages étaient déjà les tiens.")
+        return
+    questions = {}
+    for question in charger_questions():
+        questions[question["id"]] = question
+    horaire_change = False
+    feuille_change = False
+    for identifiant, avant, apres in changes:
+        question = questions[identifiant]
+        print(f"  {question['question']} {libelle(question, apres)} (avant : {libelle(question, avant)})")
+        if identifiant in HORAIRES:
+            horaire_change = True
+        if identifiant.startswith(DANS_LA_FEUILLE):
+            feuille_change = True
+    if horaire_change:
+        print("À faire aussi : l'horaire de la tâche planifiée. La commande « horaire » donne le nouveau.")
+    if feuille_change:
+        print("À faire aussi : la feuille de cours. La commande « feuille » dit quoi y écrire.")
 
 
 def commande_feuille(options):
@@ -642,9 +701,18 @@ def chercher_une_nouvelle_version(reglages, journal, jour):
     """
     dossier = SORTIE / "nouvelle-version"
     shutil.rmtree(dossier, ignore_errors=True)
-    if not lire_valeur(reglages, "envoi.nouveautes", True):
+    if not lire_valeur(reglages, "envoi.nouveautes", True) or depot() == "non":
         return None
-    fiche = plus_recente()
+    texte = texte_en_ligne()
+    copie = SORTIE / "nouveautes.md"
+    if texte is None and copie.exists():
+        texte = copie.read_text(encoding="utf-8")  # sans Internet dans le terminal, c'est l'IA qui a lu la page
+    if texte is None:
+        if jour.weekday() == JOUR_DES_NOUVEAUTES:
+            print(f"  Nouvelle version ? Ce terminal ne joint pas GitHub. Une fois par semaine, ouvre {depot()}/blob/main/NOUVEAUTES.md avec ton outil web, "
+                  f"copie le texte tel quel dans {copie}, puis relance cette commande.")
+        return None
+    fiche = plus_recente(texte=texte)
     if fiche is None:
         return None
     if lire_valeur(reglages, "liens.tableau_de_bord", "") and journal["version_prete"] != fiche["version"]:
@@ -677,15 +745,16 @@ def commande_preparer(options):
     brief = creer_brief(reglages, donnees, journal, moment, portefeuille, calendrier)
     ecrire_json(SORTIE / "donnees.json", donnees)
     ecrire_json(SORTIE / "brief.json", brief)
-    trouves = 0
-    demandes = 0
-    for fiche in cours.values():
-        if fiche["code"].startswith(CHANGE):
-            continue  # un taux de change sert aux calculs, ce n'est pas une valeur
-        demandes += 1
-        if fiche["reserve"] is None:
-            trouves += 1
-    print(f"Chiffres prêts ({donnees['nom_edition']}) : {trouves} cours fiables sur {demandes}. {donnees['legende_cours']}.")
+    trouves, demandes = compter_les_cours(cours)
+    if trouves:
+        print(f"Chiffres prêts ({donnees['nom_edition']}) : {trouves} cours fiables sur {demandes}. {donnees['legende_cours']}.")
+    else:
+        attendus = 0
+        for valeur in valeurs_a_demander(reglages, portefeuille):
+            if not valeur["code"].startswith(CHANGE):
+                attendus += 1
+        print(f"Chiffres prêts ({donnees['nom_edition']}), mais sans aucun cours : 0 sur {attendus} attendus. "
+              "La newsletter peut partir quand même : elle parle d'actualité et le dit.")
     for fiche in cours.values():
         if fiche["reserve"] is None:
             continue
@@ -794,17 +863,33 @@ def commande_rappel(options):
         noter_au_journal("rappel")
 
 
+def dire_si_les_cours_arrivent(cours, legende):
+    """Une ligne du mail de test : une panne de cours se voit tout de suite, pas le lendemain matin."""
+    trouves, demandes = compter_les_cours(cours)
+    if trouves == 0:
+        return f"Pas encore : aucun sur {demandes}"
+    debut = "Oui"
+    if trouves < demandes:
+        debut = "En partie"
+    return f"{debut}, {trouves} sur {demandes}. {legende}"
+
+
 def commande_test(options):
     """Fabrique le mail de fin d'installation, avec le résumé des réglages."""
     reglages, portefeuille, journal = charger_tout()
-    donnees = preparer(reglages, portefeuille, {}, journal, moment_present())
+    cours = {}
+    if (DOSSIER_DONNEES / "cours.json").exists():  # la feuille de cours vient d'être lue
+        cours = charger_cours("", reglages, portefeuille)
+    donnees = preparer(reglages, portefeuille, cours, journal, moment_present())
     resume = []
     for question in charger_questions():
-        if question["id"] == "envoi.mode" and lire_valeur(reglages, "liens.tableau_de_bord", ""):
-            continue  # avec Claude, il n'y a qu'une façon d'envoyer
+        if question["id"] == "envoi.mode" and not os.environ.get("GITHUB_REPOSITORY"):
+            continue  # avec une IA, il n'y a qu'une façon d'envoyer
         if question["moment"] == "installation" and question_concerne(question, reglages):
             resume.append((question["question"], libelle(question, lire_valeur(reglages, question["id"]))))
     resume.append(("Quand arrive-t-elle ?", majuscule(horaire(reglages)["en_clair"])))
+    if cours:
+        resume.append(("Les cours arrivent-ils ?", dire_si_les_cours_arrivent(cours, donnees["legende_cours"])))
     page = composer_test(creer_theme(reglages), donnees, resume)
     phrases = [dire(donnees, "test_titre") + ".", dire(donnees, "test_texte")]
     for nom, valeur in resume:
@@ -950,19 +1035,66 @@ def commande_quotidien(options):
 
 # ------------------------------------------- installer, mettre à jour
 
+def installer_avec_chatgpt(options):
+    """Les deux fichiers à garder dans la bibliothèque de la personne, et la consigne de la tâche planifiée.
+
+    Sert à l'installation, puis à chaque nouvelle version. Rien n'a besoin d'Internet.
+    """
+    feuille = re.search(r"(?:/d/)?([\w-]{25,})", options.feuille)
+    adresse = ""
+    if feuille is not None:
+        adresse = f"https://docs.google.com/spreadsheets/d/{feuille.group(1)}/edit"
+    elif options.feuille:
+        raise ErreurClaire("Je ne reconnais pas l'adresse de la feuille Google Sheets.")
+    chemin = DOSSIER_DONNEES / "reglages.json"
+    reglages = lire_si_possible(chemin, {})
+    ecrire_valeur(reglages, "liens.tableau_de_bord", "")
+    ecrire_valeur(reglages, "liens.feuille_de_cours", adresse)
+    ecrire_valeur(reglages, "envoi.mode", "mail_perso")  # ChatGPT envoie avec Gmail
+    ecrire_valeur(reglages, "installation.assistant", "chatgpt")
+    ecrire_json(chemin, reglages)
+    reglages, _, _ = charger_tout()
+
+    dossier = SORTIE / "installation"
+    shutil.rmtree(dossier, ignore_errors=True)
+    commit = commit_du_dossier(DOSSIER_PROJET)
+    octets, empreinte = empaqueter_en_zip(DOSSIER_PROJET, commit)
+    dossier.mkdir(parents=True)
+    (dossier / "mon-pea-programme.zip").write_bytes(octets)
+    jour = moment_present().date()
+    ecrire_json(dossier / "mon-pea-donnees.json", sauvegarder(jour, DOSSIER_DONNEES))
+    valeurs = {
+        "ADRESSE": lire_valeur(reglages, "envoi.adresse"), "FEUILLE": adresse or "aucune, les cours viennent de Yahoo Finance",
+        "VERSION": f"v{VERSION}", "COMMIT": commit, "EMPREINTE": empreinte, "DEPOT": depot(),
+    }
+    ecrire_texte(dossier / "consigne.md", remplir_la_consigne(modele_de_consigne(DOSSIER_PROJET, "newsletter-chatgpt"), valeurs))
+    prevu = horaire(reglages)
+    print("À ranger dans la bibliothèque, dossier « Mon PEA au quotidien », à la place des anciens s'il y en a :")
+    print(f"  {dossier / 'mon-pea-programme.zip'} (le programme, version {VERSION})")
+    print(f"  {dossier / 'mon-pea-donnees.json'} (les réglages, le portefeuille et la mémoire)")
+    print(f"Rouvre ensuite le second dans la bibliothèque : « sauvegarde_du » doit valoir {jour.isoformat()}.")
+    print("Tâche planifiée « Mon PEA au quotidien », hors de tout projet :")
+    print(f"  horaire : {prevu['depart']}, heure de Paris (en cron : {prevu['cron']}). La newsletter arrive {prevu['en_clair']}.")
+    print(f"  consigne : {dossier / 'consigne.md'}, à recopier en entier")
+
+
 def commande_installer(options):
     """Avec Claude : tout ce que la base du tableau de bord doit contenir, et la consigne de la tâche planifiée.
 
     Sert à l'installation, puis à chaque nouvelle version installée dans une conversation (--mise-a-jour).
     """
+    if options.avec == "chatgpt":
+        installer_avec_chatgpt(options)
+        return
     feuille = re.search(r"(?:/d/)?([\w-]{25,})", options.feuille)
-    if not options.page.startswith("https://") or feuille is None:
-        raise ErreurClaire("Il faut l'adresse de la page (https://…) et celle de la feuille Google Sheets, ou son identifiant.")
+    if not options.page.startswith("https://") or not options.slug or feuille is None:
+        raise ErreurClaire("Il faut l'adresse de la page (https://…), son identifiant, et l'adresse de la feuille Google Sheets ou son identifiant.")
     chemin = DOSSIER_DONNEES / "reglages.json"
     reglages = lire_si_possible(chemin, {})
     ecrire_valeur(reglages, "liens.tableau_de_bord", options.page.split("#")[0])
     ecrire_valeur(reglages, "liens.feuille_de_cours", f"https://docs.google.com/spreadsheets/d/{feuille.group(1)}/edit")
     ecrire_valeur(reglages, "envoi.mode", "mail_perso")  # Claude envoie avec Gmail
+    ecrire_valeur(reglages, "installation.assistant", "claude")
     ecrire_json(chemin, reglages)
     reglages, _, _ = charger_tout()
 
@@ -1079,7 +1211,7 @@ def que_faire(options):
     if not (DOSSIER_DONNEES / "reglages.json").exists():
         if automatique:
             return "", "Pas encore de réglages dans cette copie : rien à faire."
-        raise ErreurClaire(f"Il n'y a pas encore de réglages dans ta copie. Range-les d'abord : {PAGE_D_ESSAI}#installer t'explique comment.")
+        raise ErreurClaire(f"Il n'y a pas encore de réglages dans ta copie. Range-les d'abord : {PAGE_D_ESSAI}#sans-ia t'explique comment.")
     if options.pour == "operation" or options.demande == "rien-na-change":
         return options.demande or options.pour, "Demandé à la main."
     moment = moment_present()
@@ -1221,9 +1353,10 @@ def lire_options(arguments):
     note.set_defaults(action=commande_noter)
     commandes.add_parser("messages").set_defaults(action=commande_messages)
     installation = commandes.add_parser("installer")
-    installation.add_argument("--page", required=True, help="l'adresse du tableau de bord")
-    installation.add_argument("--slug", required=True, help="son identifiant, pour lire et écrire dans sa base")
-    installation.add_argument("--feuille", required=True, help="l'adresse ou l'identifiant de la feuille de cours")
+    installation.add_argument("--avec", choices=["claude", "chatgpt"], default="claude")
+    installation.add_argument("--page", default="", help="avec Claude : l'adresse du tableau de bord")
+    installation.add_argument("--slug", default="", help="avec Claude : son identifiant, pour lire et écrire dans sa base")
+    installation.add_argument("--feuille", default="", help="l'adresse ou l'identifiant de la feuille de cours")
     installation.add_argument("--tache", default="", help="l'identifiant de la tâche planifiée, si elle existe déjà")
     installation.add_argument("--mise-a-jour", action="store_true", help="une nouvelle version : les données de la personne ne sont pas réécrites")
     installation.set_defaults(action=commande_installer)

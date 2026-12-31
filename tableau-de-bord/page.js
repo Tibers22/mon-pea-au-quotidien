@@ -35,6 +35,7 @@ const etat = {
   repere: null, // la valeur dont on note les repères
   avis: null, // un message en haut de la page
   rienAu: "", // la personne vient du bouton « Rien n'a changé » d'un mail
+  reglagesDuMail: "", // elle vient de « Modifier mes réglages », sans page chez Claude
   journal: [],
   calendrier: [], // les rendez-vous trouvés par l'IA
   systeme: {},
@@ -636,6 +637,7 @@ function dessinerEntete() {
   const quand = date === aujourdhui ? "aujourd'hui" : date === plusJours(aujourdhui, 1) ? "demain" : dateLongue(date);
   let texte = `${pause}${quoi} ${quand} à ${heure}.`;
   if (etat.systeme.arretee) texte = "Newsletter arrêtée. Pour la reprendre : « Recevoir les mails », en bas des réglages.";
+  else if (pourChanger()) texte = `Avec ces réglages, elle arrive ${joursEnClair(envoi)}, à ${heure}.`;
   else if (!etat.systeme.newsletter_active) texte = `Une fois l'installation finie, elle arrivera ${joursEnClair(envoi)}, à ${heure}.`;
   const manquees = editionsManquees();
   if (manquees.nombre >= 2) texte = `Rien n'est parti depuis le ${dateCourte(manquees.derniere)}. Demande à ton IA : « Pourquoi ma newsletter Mon PEA au quotidien n'arrive plus ? »`;
@@ -786,6 +788,9 @@ function dessinerAvis() {
     avis = { texte: `Ton nouvel horaire (${joursEnClair(reglagesDEnvoi())}, vers ${heureLisible(reponse("envoi.heure"))}) n'est pas encore appliqué à la tâche planifiée.`,
       boutons: [["Appliquer cet horaire", appliquerLHoraire, true]] };
   }
+  if (!avis && pourChanger() && ongletActif !== "installer") {
+    avis = { texte: "Voici les réglages de ta newsletter. Change ce que tu veux : l'aperçu suit, et rien ne part sans toi. Ton adresse, tes montants et tes textes ne sont pas dans ce lien. S'il manque quelque chose ici, laisse vide : ça ne changera pas.", boutons: [] };
+  }
   if (!avis && etat.mode === "local" && ongletActif !== "installer") {
     avis = { texte: "Mon PEA au quotidien, une newsletter de Bourse gratuite, écrite à partir de ton PEA. Essaie les réglages : l'aperçu suit. Rien n'est envoyé, tes choix restent dans ce navigateur.",
       boutons: [["L'installer", () => { ouvrir("installer"); window.scrollTo({ top: 0 }); }, true]], lien: { href: D.depot, texte: "Voir le projet" } };
@@ -818,11 +823,14 @@ function confirmerDepuisLeMail() {
 
 function lireLAdresse() {
   const nom = location.hash.slice(1);
+  const [, reglagesDuMail] = /^mes-reglages=([\w-]+)$/.exec(nom) ?? [];
+  if (reglagesDuMail) etat.reglagesDuMail = reglagesDuMail;
   const [, date] = /^rien-au-(\d{4}-\d{2}-\d{2})$/.exec(nom) ?? [];
   if (date) etat.rienAu = date;
   const [, aEcouter] = /^ecouter-(\d{4}-\d{2}-\d{2})$/.exec(nom) ?? [];
   if (aEcouter) etat.aEcouter = aEcouter;
   if (nom === "achat") etat.achatVoulu = true;
+  if (nom === "sans-ia") { depart.voie = "github"; ongletVoulu = "installer"; ouvrir("installer"); }
   if (nom === "nouvelle-version") { etat.versionVoulue = true; ouvrir("reglages"); dessinerLaNouvelleVersion(); }
   if (nom === "horaire") { ouvrir("reglages"); $("branchement").scrollIntoView({ block: "center" }); }
   if (date || aEcouter || ["reglages", "portefeuille", "alertes", "historique", "installer", "achat"].includes(nom)) {
@@ -835,6 +843,11 @@ function lireLAdresse() {
 // Ce qu'un bouton de mail a demandé, dès que la page a lu les données.
 function suivreLeMail() {
   confirmerDepuisLeMail();
+  if (etat.reglagesDuMail && etat.mode === "local") {
+    const code = etat.reglagesDuMail;
+    etat.reglagesDuMail = "";
+    ouvrirLesReglagesDuMail(code);
+  }
   if (etat.mode === "attente" || (base && !Object.values(documents).every((fiche) => fiche.lu))) return;
   if (etat.achatVoulu) { etat.achatVoulu = false; if (aUnPea()) { ouvrir("portefeuille"); ouvrirLAchatRegulier(); } }
   if (etat.aEcouter) { preparerLaVoix(etat.aEcouter); etat.aEcouter = ""; }
@@ -1323,6 +1336,7 @@ $("tout-effacer").addEventListener("click", async (e) => {
     } else {
       for (const nom of [...Object.keys(documents), "portefeuille/versions", "voie", "copie-github"]) localStorage.removeItem(`mon-pea-${nom}`);
       Object.assign(depart, { voie: "", copie: "", publique: false, illisible: false });
+      quitterLesChangements();
       $("copie-github").value = "";
     }
     etat.reglages = {};
@@ -1424,6 +1438,7 @@ function annoncer(texte, probleme = false) {
 }
 
 function enregistrer(nom) {
+  if (etat.mode === "local") dessinerLInstallation(); // ce que la demande emporte vient de changer
   const fiche = documents[nom];
   fiche.sale = true;
   annoncer(etat.mode === "attente" ? "Connexion…" : "Enregistrement…");
@@ -1437,7 +1452,7 @@ async function ecrireDocument(nom, essai = 1) {
   if (etat.mode === "local") {
     try {
       localStorage.setItem(`mon-pea-${nom}`, JSON.stringify(etat[nom]));
-      annoncer("Gardé dans ce navigateur");
+      annoncer(pourChanger() ? "" : "Gardé dans ce navigateur"); // le bouton « Envoyer 2 changements » dit déjà où on en est
     } catch {
       annoncer("Rien n'est gardé ici : copie tes réglages avant de fermer", true);
     }
@@ -1518,7 +1533,7 @@ function passerEnLocal() {
   }
   try { etat.versions = JSON.parse(localStorage.getItem("mon-pea-portefeuille/versions"))?.versions ?? []; } catch { /* idem */ }
   montrerFacon(FACON_PREFEREE[reponse("pea.mode_saisie")]);
-  annoncer("Rien n'est envoyé");
+  annoncer(pourChanger() ? "" : "Rien n'est envoyé");
   rafraichir();
   if (ongletVoulu) ouvrir(ongletVoulu);
   suivreLeMail();
@@ -1576,6 +1591,7 @@ montrerFacon("fichier");
 installerLaLecture();
 for (const bouton of document.querySelectorAll("[data-geste]")) bouton.addEventListener("click", () => ouvrirLeGeste(bouton.dataset.geste));
 addEventListener("pagehide", seTaire);
+addEventListener("pagehide", () => { if (etat.mode === "local") for (const nom of Object.keys(documents)) ecrireDocument(nom); }); // sans attendre la minuterie
 dessinerFaconCaptures();
 preparerLInstallation();
 rafraichir();

@@ -1,6 +1,6 @@
 # Les choix du projet
 
-Ce qui a été tranché, et pourquoi. Les limites et tarifs ont été vérifiés entre le 23 et le 30 décembre 2026 : ils peuvent changer.
+Ce qui a été tranché, et pourquoi. Les limites et tarifs ont été vérifiés entre le 23 et le 31 décembre 2026 : ils peuvent changer.
 
 ## Les cours : Google Finance, par une feuille Google Sheets
 
@@ -8,7 +8,7 @@ Il fallait une source gratuite, sans compte développeur, qui connaisse les vale
 
 Hors de Paris, un essai du 24 décembre a donné les cours d'Amsterdam, Bruxelles, Lisbonne, Francfort, Milan, Madrid, Vienne, Helsinki, Stockholm, Copenhague, Varsovie et Reykjavik. Rien ne vient d'Oslo, de Prague, de Budapest, de Dublin ni d'Athènes : il faut alors passer par la cotation de Francfort.
 
-La solution de secours est [yfinance](https://github.com/ranaroussi/yfinance), pour ceux qui n'ont pas de compte Google. Elle lit Yahoo Finance sans accès officiel, pour un usage personnel, et peut s'arrêter du jour au lendemain. Elle n'a pas été essayée en conditions réelles.
+La solution de secours est [yfinance](https://github.com/ranaroussi/yfinance), pour ceux qui n'ont pas de compte Google. Elle lit Yahoo Finance sans accès officiel, pour un usage personnel, et peut s'arrêter du jour au lendemain. Le 31 décembre 2026, elle a donné 8 cours sur 8 à une machine de GitHub.
 
 Un cours sans date, trop ancien ou qui bouge de plus de 30 % est marqué comme douteux. Il n'entre pas dans les totaux et ne déclenche pas d'alerte.
 
@@ -44,15 +44,17 @@ La voix est celle du navigateur. Fabriquer un fichier audio aurait demandé un s
 
 ## Claude et ChatGPT : deux chemins, un seul programme
 
-Le programme ne connaît aucune IA. Il lit et écrit des fichiers, et chaque assistant les garde à sa façon : une base privée pour Claude, un fichier unique dans la bibliothèque pour ChatGPT. Passer de l'un à l'autre, c'est déplacer ce fichier.
+Le programme ne connaît aucune IA. Il lit et écrit des fichiers, et chaque assistant les garde à sa façon : une base privée pour Claude, un fichier dans la bibliothèque pour ChatGPT. Passer de l'un à l'autre, c'est déplacer ce fichier.
 
 Pour ChatGPT, ce qui a compté :
-- Il faut Work, donc un abonnement Plus : c'est là que le code [accède à Internet et peut cloner un dépôt](https://simonwillison.net/2026/Aug/30/understanding-chatgpt-work/).
+- Il faut les outils de Work, donc un abonnement Plus : sans eux, pas de programme.
+- Son terminal n'a pas toujours Internet. C'est [un réglage du compte](https://learn.chatgpt.com/docs/sandboxing), et dans l'application pour ordinateur il arrive que [rien ne passe même quand il est activé](https://github.com/openai/codex/issues/57856). Le premier essai, le 31 décembre 2026, est tombé dessus : ni `git clone`, ni `pip`, ni Yahoo. Tout ce qui compte passe donc ailleurs : le programme est rangé dans la bibliothèque, il n'a besoin d'aucune bibliothèque Python, et les cours arrivent par le plugin Google Drive, comme avec Claude.
 - Une tâche planifiée créée dans un projet [n'a pas accès aux fichiers](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt), et une action comme l'envoi d'un mail peut la mettre en attente d'un accord.
-- Les [compétences](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) ne sont pas ouvertes aux comptes Plus, d'où le projet « Mon PEA au quotidien » proposé à la place.
-- Une page reliée aux données demanderait un « Site » ChatGPT, une autre page à écrire et à entretenir. Laissé de côté tant que ce chemin n'a pas été éprouvé.
+- Les [compétences](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) ne sont pas ouvertes à tous les comptes, d'où le projet « Mon PEA au quotidien » proposé à la place.
 
-Les liens « Ouvrir dans Claude », « Ouvrir dans ChatGPT » et, dans la newsletter, « En parler avec Claude » remplissent la conversation sans l'envoyer. Ce comportement [a été observé](https://dev.to/davidgomezdev/how-to-open-chatgpt-claude-gemini-perplexity-and-mistral-with-a-prompt-from-a-link-tested-5db), il n'est pas garanti par les deux éditeurs : la phrase à copier reste donc à côté.
+**Des réglages sur une page, sans page à héberger.** Un « Site » ChatGPT peut être privé et garder des données, mais [sa documentation](https://learn.chatgpt.com/docs/sites/data-and-connections) ne dit pas comment une tâche planifiée les lirait, et c'est une deuxième page à écrire et à entretenir. Le plus simple marche mieux : chaque mail contient un lien vers la page ouverte à tous, avec les réglages actuels dans la fin de l'adresse, celle que le navigateur garde pour lui. La personne change ce qu'elle veut avec l'aperçu en direct, et un bouton ouvre ChatGPT avec ses changements, eux seulement. Rien n'est stocké nulle part. En échange, ce n'est pas instantané comme avec Claude : il faut envoyer le message.
+
+Les liens vers Claude et ChatGPT remplissent la zone de message sans l'envoyer. Ce comportement [a été observé](https://dev.to/davidgomezdev/how-to-open-chatgpt-claude-gemini-perplexity-and-mistral-with-a-prompt-from-a-link-tested-5db), il n'est pas garanti par les deux éditeurs : la demande est donc toujours copiée en même temps. Pour ChatGPT, c'est `?prompt=` et non `?q=`, qui envoie tout seul quand on n'est pas connecté.
 
 ## « Rien n'a changé », en un bouton
 
@@ -88,7 +90,7 @@ Une tâche qui tourne seule ne peut pas changer son propre horaire : Claude le r
 
 ## Une nouvelle version : prévenir, jamais installer en douce
 
-La tâche garde la version installée, et vérifie son empreinte chaque matin avant de s'en servir. Un changement dans ce dépôt ne peut donc rien changer chez quelqu'un sans son accord, même si le compte qui le publie était piraté.
+La tâche garde la version installée, dans la base ou la bibliothèque de la personne, et vérifie son empreinte chaque matin avant de s'en servir. Un changement dans ce dépôt ne peut donc rien changer chez quelqu'un sans son accord, même si le compte qui le publie était piraté.
 
 Quand une version sort, la newsletter le dit, avec ce qu'elle change, puis une fois par semaine au plus. La tâche télécharge les fichiers sans les exécuter et les range dans la base de la personne. Un clic sur « Installer » vérifie leurs empreintes, change la consigne de la tâche, range le nouveau programme, puis remplace la page. Si un fichier manque ou s'il est abîmé, rien ne change.
 
@@ -96,7 +98,9 @@ En mode GitHub, la même chose se fait avec une automatisation à lancer à la m
 
 ## La page d'essai : la vraie, pas une démonstration
 
-Une page de démonstration à part aurait vieilli de son côté. Celle qui est ouverte à tous est donc la page des réglages, la même que chez Claude, sans rien derrière. Quand elle n'est reliée à aucune IA, l'onglet Historique laisse la place à un onglet Installer. Ce qu'on y a choisi n'est pas perdu : la demande préparée pour Claude ou ChatGPT le contient, et le mode sans IA s'installe entièrement depuis cette page.
+Une page de démonstration à part aurait vieilli de son côté. Celle qui est ouverte à tous est donc la page des réglages, la même que chez Claude, sans rien derrière. Quand elle n'est reliée à aucune IA, l'onglet Historique laisse la place à un onglet Installer. Ce qu'on y a choisi n'est pas perdu : un clic ouvre Claude ou ChatGPT avec une demande qui contient tout, et le mode sans IA s'installe entièrement depuis cette page.
+
+Au premier essai, la demande n'emportait qu'une partie des réglages et la page promettait des questions que ChatGPT n'a pas posées. La demande dit donc elle-même ce qui manque (« J'ai un PEA, mais je ne t'ai pas encore donné mes lignes : demande-les-moi »), et elle commence par faire vérifier les accès à Gmail et à Google Drive.
 
 Le portefeuille, l'adresse et les textes écrits par la personne ne passent jamais dans un lien : une adresse de page reste dans l'historique du navigateur. Et une page ouverte à tous doit pouvoir être crue quand elle dit que rien n'est envoyé : le navigateur a l'interdiction de la laisser parler à d'autres sites que GitHub et celui du lecteur Excel, et les polices sont servies sur place plutôt que par Google.
 

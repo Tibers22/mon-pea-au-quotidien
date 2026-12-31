@@ -6,6 +6,7 @@ une rubrique sans contenu disparaît, elle n'affiche jamais « aucune nouvelle �
 
 from urllib.parse import quote
 
+from moteur.adresses import ASSISTANTS
 from moteur.briques import (
     ALLEGEMENT_DU_TEXTE, barre, boite, bouton, couleur_variation, dire_html, lien, occasionnel, paragraphe, petite_note, propre, rangee, selon,
     tableau, titre_section,
@@ -21,11 +22,6 @@ from moteur.tournures import dire
 
 LIGNES_PEA_MAX = 8
 EDITION_ORDINAIRE = "édition du "
-# Les deux sites acceptent une question dans leur adresse et attendent que la personne l'envoie elle-même.
-ASSISTANTS = {
-    "claude": ("Claude", "https://claude.ai/new?q="),
-    "chatgpt": ("ChatGPT", "https://chatgpt.com/?q="),
-}
 
 
 # ---------------------------------------------------------------- en-tête

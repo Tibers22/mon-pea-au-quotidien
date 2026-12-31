@@ -117,5 +117,6 @@ def horaire(reglages):
     return {
         "cron": f"{depart % 60} {depart // 60} * * {colonne}",
         "fuseau": "Europe/Paris",
+        "depart": f"{jours_en_clair(jours)}, à {depart // 60} h {depart % 60:02d}",  # quand la tâche doit démarrer
         "en_clair": f"{jours_en_clair(jours)}, vers {int(heure)} h {minute}",
     }

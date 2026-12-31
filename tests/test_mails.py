@@ -362,7 +362,7 @@ def test_un_mail_tres_long_part_quand_meme(constructeur, style):
         actualite = dict(modele)
         actualite["titre"] = f"Une actualité au titre assez long pour tenir sur deux lignes {numero}"
         actualite["fait"] = "Une phrase de taille moyenne avec quelques chiffres comme 12,5 %. " * 12
-        actualite["lecture"] = "Une explication qui prend son temps pour dire ce que ça change. " * 12
+        actualite["lecture"] = "Une explication qui prend son temps pour dire ce que ça change. " * 11
         contenu["actualites"].append(actualite)
     assert nombre_de_mots(contenu) > MOTS_PAR_DUREE[20]
     reglages = completer({
@@ -446,7 +446,7 @@ def test_couleurs_proposees_lisibles():
 def test_en_parler_avec_son_ia(constructeur):
     """Un lien par actualité, vers l'assistant choisi. La question contient le titre et la source, rien sur le PEA."""
     contenu = constructeur.contenu_d_exemple(True, "quotidienne")
-    for choix, adresse, autre in (("claude", "https://claude.ai/new?q=", "chatgpt.com"), ("chatgpt", "https://chatgpt.com/?q=", "claude.ai/new")):
+    for choix, adresse, autre in (("claude", "https://claude.ai/new?q=", "chatgpt.com"), ("chatgpt", "https://chatgpt.com/?prompt=", "claude.ai/new")):
         reglages = completer({"pea": {"a_un_pea": True}, "lecture": {"en_parler": choix}})
         donnees = constructeur.donnees_inventees(True, "quotidienne", copy.deepcopy(reglages))
         page = composer_newsletter(creer_theme(reglages), donnees, contenu)

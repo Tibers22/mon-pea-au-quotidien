@@ -175,6 +175,12 @@ TOURNURES = {
         "Une nouvelle version de votre newsletter est sortie, la {version}. {quoi} Pour l'installer, dites à votre IA : "
         "« installe la nouvelle version de ma newsletter ».",
     ),
+    "version_a_demander": (
+        "Une nouvelle version de ta newsletter est sortie, la {version}. {quoi} Le bouton ouvre {ia} avec la demande déjà écrite. "
+        "Rien ne s'installe sans ton accord.",
+        "Une nouvelle version de votre newsletter est sortie, la {version}. {quoi} Le bouton ouvre {ia} avec la demande déjà écrite. "
+        "Rien ne s'installe sans votre accord.",
+    ),
     "version_github": (
         "Une nouvelle version de ta newsletter est sortie, la {version}. {quoi} Pour l'installer, ouvre la page puis choisis « Run workflow ».",
         "Une nouvelle version de votre newsletter est sortie, la {version}. {quoi} Pour l'installer, ouvrez la page puis choisissez « Run workflow ».",

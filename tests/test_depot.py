@@ -245,10 +245,10 @@ def test_chaque_modele_de_tache_dit_comment_se_remplir():
     for chemin in sorted((DOSSIER / "installation" / "taches").glob("*.md")):
         avant, consigne, apres = chemin.read_text(encoding="utf-8").split("\n---\n")
         parties = set(re.findall(r"\{\{(\w+)\}\}", consigne))
-        permises = {"ADRESSE", "DEPOT", "VERSION", "COMMIT"}
+        permises = {"ADRESSE", "DEPOT", "VERSION", "COMMIT", "FEUILLE", "EMPREINTE"}
+        assert "newsletter.py installer" in avant  # le programme remplit la consigne, personne ne la recopie
         if "claude" in chemin.name:
-            permises |= {"PAGE", "SLUG", "FEUILLE", "EMPREINTE"}
-            assert "newsletter.py installer" in avant
+            permises |= {"PAGE", "SLUG"}
         assert parties <= permises and {"DEPOT", "VERSION", "COMMIT"} <= parties, chemin.name
         assert "Ne commite et ne pousse jamais rien" in consigne or "chatgpt" in chemin.name
 

@@ -204,7 +204,7 @@ def test_mail_de_test(atelier, reglages_avec_pea):
     code, texte = atelier.lancer("test")
     assert code == 0, texte
     page = atelier.lire("test.html")
-    assert "Ma messagerie" in page
+    assert "Ma messagerie" not in page  # avec une IA, il n'y a que Gmail
     for version in (page, atelier.sortie.joinpath("test.txt").read_text(encoding="utf-8")):
         assert "jamais les identifiants de ta banque" in version
     assert "TotalEnergies, Airbus" in page
