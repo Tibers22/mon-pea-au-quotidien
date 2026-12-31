@@ -24,7 +24,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.depot.outputs.page_url }}
+      url: ${{ steps.depot.outputs.page_url || steps.rattrapage.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,5 +36,14 @@ jobs:
         with:
           path: ${{ runner.temp }}/site
 
+      # GitHub ne retrouve pas toujours tout de suite ce qui vient d'être déposé : une deuxième tentative, une minute après.
       - id: depot
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - if: steps.depot.outcome == 'failure'
+        run: sleep 60
+
+      - if: steps.depot.outcome == 'failure'
+        id: rattrapage
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
