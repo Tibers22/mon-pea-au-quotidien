@@ -12,7 +12,7 @@ Avant toute question sur les réglages. S'il manque quelque chose, demande-le to
 |---|---|---|
 | Lancer des commandes | `python3 --version` : 3.11 ou plus | La conversation n'a pas les outils de Work. Avec deux onglets, Chat et Work, la personne renvoie sa demande dans Work. Avec un seul, elle clique sur le nom du modèle et choisit « Medium » ou plus. Work demande un abonnement Plus ou au-dessus |
 | **Gmail** | Lis l'adresse du compte relié. C'est là que tu enverras la newsletter, si la personne n'a pas donné d'autre adresse | Plugins, Gmail, le bouton « + » |
-| **Google Drive** | Demande la liste de ses fichiers récents, sans les ouvrir | Plugins, Google Drive, le bouton « + », avec le même compte Google que Gmail. OneDrive ne le remplace pas : Excel n'a pas la fonction qui va chercher les cours |
+| **Google Drive** | Demande la liste de ses fichiers récents, sans les ouvrir | Plugins, Google Drive, le bouton « + », avec le même compte Google que Gmail. OneDrive ne le remplace pas : la feuille va chercher les cours avec `GOOGLEFINANCE`, une fonction propre à Google |
 | Savoir s'il y a déjà une newsletter | Cherche `mon-pea-donnees.json` dans la bibliothèque, et une tâche planifiée nommée « Mon PEA au quotidien » | S'il y en a une, dis-le et propose de la remplacer. Importe d'abord l'ancienne sauvegarde, puis les nouveaux réglages, et change la tâche au lieu d'en créer une deuxième : deux tâches, ce seraient deux mails chaque matin |
 
 Le mieux est d'être sur chatgpt.com, dans un navigateur : tes commandes tournent alors au même endroit que la tâche de chaque matin. Dans l'application pour ordinateur, elles tournent sur la machine de la personne, souvent sans Internet. L'installation y marche aussi, avec le fichier ZIP décrit plus bas.
